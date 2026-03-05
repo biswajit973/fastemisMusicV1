@@ -13,7 +13,7 @@ import { NotificationService } from '../../../../core/services/notification.serv
   imports: [CommonModule, FormsModule, RouterLink],
   styles: [`
     .chat-font {
-      font-family: 'Google Sans', 'Segoe UI', sans-serif;
+      font-family: var(--font-body);
     }
   `],
   template: `

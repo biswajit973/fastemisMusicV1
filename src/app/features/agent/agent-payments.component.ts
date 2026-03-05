@@ -34,7 +34,7 @@ type TemplateAction = 'implement' | 'delete';
       <div class="mb-4 flex flex-wrap gap-2">
         <button (click)="activeTab.set('global')" class="px-4 py-2 rounded-lg text-sm font-medium border transition-colors"
           [ngClass]="activeTab() === 'global' ? 'bg-primary text-white border-primary' : 'bg-surface border-border text-secondary hover:text-primary'">
-          Global Configuration
+          Global Payment Settings
         </button>
         <button (click)="activeTab.set('templates')" class="px-4 py-2 rounded-lg text-sm font-medium border transition-colors"
           [ngClass]="activeTab() === 'templates' ? 'bg-primary text-white border-primary' : 'bg-surface border-border text-secondary hover:text-primary'">
@@ -87,7 +87,7 @@ type TemplateAction = 'implement' | 'delete';
               (click)="createGlobalSet()"
               [disabled]="globalSyncing()"
               class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-light transition-colors disabled:opacity-60">
-              {{ globalSyncing() ? 'Saving...' : 'Save Global Config' }}
+              {{ globalSyncing() ? 'Saving...' : 'Save Global Settings' }}
             </button>
             <button
               (click)="clearGlobalForm()"

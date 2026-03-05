@@ -47,6 +47,24 @@ import { NavbarComponent } from '../../shared/components/navbar/navbar.component
           </div>
 
           <div>
+            <label for="deviceCode" class="block text-sm font-medium text-primary mb-1.5">Device Code</label>
+            <input
+              id="deviceCode"
+              type="text"
+              formControlName="deviceCode"
+              maxlength="6"
+              placeholder="ABC123"
+              (input)="normalizeDeviceCode()"
+              class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 uppercase outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent" />
+            @if (showError('deviceCode')) {
+              <p class="mt-1 text-xs text-error">{{ getDeviceCodeError() }}</p>
+            }
+            <p class="mt-1 text-xs text-secondary">
+              Need a device code? <a routerLink="/stocks" class="text-primary font-semibold no-underline hover:underline">Browse stocks</a>
+            </p>
+          </div>
+
+          <div>
             <label for="mobileNumber" class="block text-sm font-medium text-primary mb-1.5">Mobile Number</label>
             <input id="mobileNumber" type="tel" formControlName="mobileNumber" placeholder="10 digit mobile number"
               class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent" />
@@ -131,6 +149,7 @@ export class SignUpComponent {
       firstName: ['', [Validators.required]],
       lastName: [''],
       email: ['', [Validators.required, Validators.email]],
+      deviceCode: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{6}$/)]],
       mobileNumber: [''],
       maritalStatus: [''],
       occupationDetails: [''],
@@ -153,6 +172,7 @@ export class SignUpComponent {
       firstName: (value.firstName || '').trim(),
       lastName: (value.lastName || '').trim(),
       email: (value.email || '').trim(),
+      deviceCode: (value.deviceCode || '').trim().toUpperCase(),
       mobileNumber: (value.mobileNumber || '').trim(),
       maritalStatus: value.maritalStatus || undefined,
       occupationDetails: (value.occupationDetails || '').trim(),
@@ -196,5 +216,22 @@ export class SignUpComponent {
     if (control.errors['required']) return 'Email id is required.';
     if (control.errors['email']) return 'Please enter a valid email id.';
     return 'Please enter a valid email id.';
+  }
+
+  getDeviceCodeError(): string {
+    const control = this.signUpForm.get('deviceCode');
+    if (!control?.errors) return '';
+    if (control.errors['required']) return 'Device code is required.';
+    if (control.errors['pattern']) return 'Use 6 uppercase letters or numbers.';
+    return 'Use 6 uppercase letters or numbers.';
+  }
+
+  normalizeDeviceCode(): void {
+    const control = this.signUpForm.get('deviceCode');
+    const value = String(control?.value || '');
+    const normalized = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (control && normalized !== value) {
+      control.setValue(normalized, { emitEvent: false });
+    }
   }
 }

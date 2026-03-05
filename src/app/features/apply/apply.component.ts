@@ -38,7 +38,7 @@ import { Subscription } from 'rxjs';
 
         <app-stepper [steps]="steps" [currentStepIndex]="currentStep()"></app-stepper>
 
-        <p class="mb-5 text-xs text-secondary">Draft is auto-saved for this browser session.</p>
+        <p class="mb-5 text-xs text-secondary">Your progress is saved on this device while you fill this form.</p>
 
         <!-- Main Form Card -->
         <div class="bg-surface rounded-2xl shadow-sm border border-border p-6 md:p-8">

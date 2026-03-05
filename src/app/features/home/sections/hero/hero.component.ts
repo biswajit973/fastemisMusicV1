@@ -9,6 +9,7 @@ import {
   PLATFORM_ID,
   ViewChild,
   computed,
+  effect,
   signal
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
@@ -16,6 +17,7 @@ import { Router } from '@angular/router';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { DeviceClass, VideoManifestItem } from '../../../../core/models/video-manifest.model';
 import { VideoManifestService } from '../../../../core/services/video-manifest.service';
+import { DemoMusicService } from '../../../../core/services/demo-music.service';
 
 @Component({
   selector: 'app-home-hero',
@@ -63,6 +65,21 @@ import { VideoManifestService } from '../../../../core/services/video-manifest.s
       0% { background-position: -220px 0; }
       100% { background-position: 220px 0; }
     }
+
+    .typing-line {
+      min-height: 1.35em;
+    }
+
+    .typing-caret {
+      display: inline-block;
+      width: 0.65ch;
+      animation: caret-blink 1s steps(1, end) infinite;
+    }
+
+    @keyframes caret-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
   `],
   template: `
     <section class="hero-shell pt-24 pb-12 md:pt-32 md:pb-20 relative overflow-hidden">
@@ -82,44 +99,40 @@ import { VideoManifestService } from '../../../../core/services/video-manifest.s
       <div class="container relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-16">
         <div class="flex-1 flex flex-col items-center text-center md:items-start md:text-left fade-in">
           <h1 class="font-display text-4xl md:text-5xl lg:text-6xl text-primary leading-tight mb-4 tracking-tight">
-            Finance Your Goals.<br/>
-            No Branch Visits.<br/>
-            <span class="text-accent relative inline-block">
-              No Waiting Lines.
-              <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent opacity-30" viewBox="0 0 100 10" preserveAspectRatio="none">
-                <path d="M0 5 Q 50 10 100 2" stroke="currentColor" stroke-width="4" fill="none" />
-              </svg>
+            Premium Gadgets In Easy EMI.<br/>
+            <span class="text-accent relative inline-block typing-line">
+              {{ typedHeroLine() }}<span class="typing-caret">|</span>
             </span>
           </h1>
 
           <p class="text-secondary text-base md:text-lg max-w-lg mb-8">
-            Compare the world's trusted EMI partners, apply in minutes, and get your purchase financed &mdash; entirely online.
+            Buy latest iPhone, laptop, or gaming console with monthly part payment. No cost EMI up to 12 months. No credit card needed. Student age 18 plus and low income users can apply. If you already have 3 or more active loans, you are not eligible.
           </p>
 
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-8">
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-3 border border-border rounded-full text-xs font-medium text-primary shadow-sm">
-              <span>🔒</span> Globally Regulated
+              No Cost EMI Up To 12 Months
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-3 border border-border rounded-full text-xs font-medium text-primary shadow-sm">
-              <span>⚡</span> Instant Processing
+              No Credit Card Needed
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-3 border border-border rounded-full text-xs font-medium text-primary shadow-sm hidden sm:flex">
-              <span>🛡️</span> 256-bit Secure
+              Age 18 Plus Eligible
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-3 border border-border rounded-full text-xs font-medium text-primary shadow-sm hidden lg:flex">
-              <span>✅</span> Licensed Institution
+              3 Active Loans Max
             </span>
           </div>
 
           <app-button variant="primary" [fullWidth]="false" class="w-full md:w-auto shadow-md" (onClick)="scrollToPartners()">
-            Explore Finance Partners &rarr;
+            Check EMI Options Now
           </app-button>
         </div>
 
         <div class="flex-1 w-full max-w-sm md:max-w-md">
           <div class="hero-story-card">
             <div class="px-4 md:px-5 py-3 border-b border-white/60 bg-white/70 flex items-center justify-between gap-3">
-              <div class="text-xs font-semibold text-primary/90 tracking-wide uppercase">Customer Stories</div>
+              <div class="text-xs font-semibold text-primary/90 tracking-wide uppercase">Real Buyer Stories</div>
               <div class="text-[11px] text-secondary font-medium">
                 {{ activeIndex() + 1 }} / {{ videos().length || 1 }}
               </div>
@@ -131,9 +144,9 @@ import { VideoManifestService } from '../../../../core/services/video-manifest.s
               (touchstart)="onTouchStart($event)"
               (touchend)="onTouchEnd($event)">
 
-              <div *ngIf="loading()" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#081a2b] text-white">
+              <div *ngIf="loading() || isFallbackMusicLoading()" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#081a2b] text-white">
                 <div class="w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
-                <div class="text-sm font-semibold">Loading fast stories...</div>
+                <div class="text-sm font-semibold">{{ loading() ? 'Loading buyer stories' : 'Loading audio...' }}</div>
               </div>
 
               <ng-container *ngIf="!loading() && activeVideo() as current">
@@ -222,7 +235,7 @@ import { VideoManifestService } from '../../../../core/services/video-manifest.s
             </div>
 
             <div class="px-4 py-3 text-xs text-secondary bg-white/80 border-t border-white/60 flex items-center justify-between">
-              <span>{{ isMobile() ? 'Swipe left/right for next story' : 'Use controls for next story' }}</span>
+              <span>{{ isMobile() ? 'Swipe for next story' : 'Use controls for next story' }}</span>
               <span>Manifest: {{ manifestVersion() || '-' }}</span>
             </div>
           </div>
@@ -244,6 +257,7 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly firstFrameReady = signal<boolean>(false);
   readonly isMobile = signal<boolean>(false);
   readonly manifestVersion = signal<string>('');
+  readonly typedHeroLine = signal<string>('Latest iPhone on monthly part payment.');
 
   readonly fallbackPoster =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%230a2540"/><stop offset="100%" stop-color="%231e4e7a"/></linearGradient></defs><rect width="720" height="1280" fill="url(%23g)"/><text x="52" y="110" fill="white" font-family="Arial" font-size="52" font-weight="700">FastEMIs Story</text><text x="52" y="1190" fill="%239ec9ea" font-family="Arial" font-size="26">Tap to Play</text></svg>';
@@ -267,11 +281,26 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
   private browserReady = false;
   private touchStartX = 0;
   private touchStartY = 0;
+  private typingTimer: number | null = null;
+  private typingPhraseIndex = 0;
+  private typingCharIndex = 0;
+  private typingDeleting = false;
+  private readonly typingPhrases = [
+    'Latest iPhone on monthly part payment.',
+    'Latest laptop and gaming console with easy EMI.',
+    'No credit card needed to apply.',
+    'Student age 18 plus can apply.',
+    'Low income is okay if your profile is clean.',
+    'No cost EMI up to 12 months.',
+    'If you have 3 or more active loans, not eligible.',
+    'Get top camera iPhone without full payment today.'
+  ];
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: object,
     private manifestService: VideoManifestService,
-    private router: Router
+    private router: Router,
+    private demoMusicService: DemoMusicService
   ) { }
 
   ngOnInit(): void {
@@ -282,7 +311,19 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.updateDeviceState();
+    this.startTypingAnimation();
     this.fetchManifest();
+    effect(() => {
+      const active = this.activeVideo();
+      const musicReady = this.demoMusicService.musicReady();
+      if (!active || active.soundEnabled !== false || !musicReady || this.loading()) {
+        return;
+      }
+      if (!this.isPlaying() || this.autoplayBlocked()) {
+        return;
+      }
+      window.setTimeout(() => this.tryPlayActive('music_ready'), 20);
+    });
   }
 
   ngAfterViewInit(): void {
@@ -294,7 +335,9 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearAutoRotate();
+    this.stopTypingAnimation();
     this.activeVideoRef?.nativeElement.pause();
+    this.demoMusicService.stopAll();
     if (this.prefetchVideo) {
       this.prefetchVideo.src = '';
       this.prefetchVideo.load();
@@ -311,6 +354,7 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     if (document.hidden) {
       this.clearAutoRotate();
       this.activeVideoRef?.nativeElement.pause();
+      this.demoMusicService.stopAll();
       return;
     }
 
@@ -338,6 +382,14 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.waitingForFirstFrame() || this.autoplayBlocked();
   }
 
+  isFallbackMusicLoading(): boolean {
+    const current = this.activeVideo();
+    if (!current || current.soundEnabled !== false) {
+      return false;
+    }
+    return !this.demoMusicService.musicReady();
+  }
+
   loadingProgress(): number {
     const listLength = this.videos().length || 1;
     return Math.max(12, Math.min(100, ((this.activeIndex() + 1) / listLength) * 100));
@@ -358,6 +410,7 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onVideoEnded(): void {
+    this.demoMusicService.stopAll();
     this.next(true);
   }
 
@@ -366,6 +419,7 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     this.waitingForFirstFrame.set(false);
     this.autoplayBlocked.set(true);
     this.isPlaying.set(false);
+    this.demoMusicService.stopAll();
     console.warn('[video-metrics] hero:video-error', {
       errorCount: this.videoErrorCount,
       activeId: this.activeVideo()?.id,
@@ -389,6 +443,7 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isPlaying.set(false);
       video.pause();
       this.clearAutoRotate();
+      this.demoMusicService.stopAll();
       return;
     }
 
@@ -402,11 +457,13 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isMuted.update((value) => !value);
     const video = this.activeVideoRef?.nativeElement;
     if (video) {
-      video.muted = this.isMuted();
+      const usesDemoMusic = this.activeVideo()?.soundEnabled === false;
+      video.muted = usesDemoMusic ? true : this.isMuted();
       if (!video.paused) {
         this.tryPlayActive('audio_toggle', true);
       }
     }
+    this.syncAudioForActive();
   }
 
   prev(): void {
@@ -419,6 +476,7 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!fromAuto && trigger === 'button' && atLastStory) {
       this.clearAutoRotate();
       this.activeVideoRef?.nativeElement.pause();
+      this.demoMusicService.stopAll();
       this.router.navigateByUrl('/testimonials-all');
       return;
     }
@@ -469,9 +527,11 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
       this.manifestVersion.set(payload.version || 'v1');
       this.loading.set(false);
       this.activeIndex.set(0);
+      this.isMuted.set(items[0]?.soundEnabled === false ? false : true);
 
       if (!items.length) {
         this.clearAutoRotate();
+        this.demoMusicService.stopAll();
         return;
       }
 
@@ -493,6 +553,8 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeIndex.set(normalized);
     this.waitingForFirstFrame.set(true);
     this.autoplayBlocked.set(false);
+    this.isMuted.set(this.videos()[normalized]?.soundEnabled === false ? false : true);
+    this.demoMusicService.stopAll();
 
     console.info('[video-metrics] hero:index-change', {
       reason,
@@ -518,10 +580,17 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    video.muted = this.isMuted();
+    const useDemoMusic = this.activeVideo()?.soundEnabled === false;
+    if (useDemoMusic && !this.demoMusicService.musicReady()) {
+      this.demoMusicService.prime();
+      video.pause();
+      return;
+    }
+    video.muted = useDemoMusic ? true : this.isMuted();
 
     if (!this.isPlaying()) {
       video.pause();
+      this.demoMusicService.stopAll();
       return;
     }
 
@@ -533,6 +602,7 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
     playPromise.catch((error) => {
       this.autoplayRejectCount += 1;
       this.autoplayBlocked.set(true);
+      this.demoMusicService.stopAll();
       if (!fromGesture) {
         this.isPlaying.set(false);
       }
@@ -542,6 +612,9 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
         activeId: this.activeVideo()?.id,
         error
       });
+    });
+    playPromise.then(() => {
+      this.syncAudioForActive();
     });
   }
 
@@ -595,5 +668,87 @@ export class HomeHeroComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.isMobile.set(window.innerWidth < 768);
+  }
+
+  private startTypingAnimation(): void {
+    if (!this.browserReady || !this.typingPhrases.length) {
+      return;
+    }
+
+    this.stopTypingAnimation();
+    this.typingPhraseIndex = 0;
+    this.typingCharIndex = 0;
+    this.typingDeleting = false;
+    this.typedHeroLine.set('');
+
+    const tick = () => {
+      const phrase = this.typingPhrases[this.typingPhraseIndex] || '';
+      if (!phrase) {
+        this.typingTimer = window.setTimeout(tick, 400);
+        return;
+      }
+
+      if (!this.typingDeleting) {
+        this.typingCharIndex = Math.min(this.typingCharIndex + 1, phrase.length);
+      } else {
+        this.typingCharIndex = Math.max(this.typingCharIndex - 1, 0);
+      }
+
+      this.typedHeroLine.set(phrase.slice(0, this.typingCharIndex));
+
+      let nextDelay = this.typingDeleting ? 34 : 52;
+
+      if (!this.typingDeleting && this.typingCharIndex >= phrase.length) {
+        this.typingDeleting = true;
+        nextDelay = 1300;
+      } else if (this.typingDeleting && this.typingCharIndex <= 0) {
+        this.typingDeleting = false;
+        this.typingPhraseIndex = (this.typingPhraseIndex + 1) % this.typingPhrases.length;
+        nextDelay = 240;
+      }
+
+      this.typingTimer = window.setTimeout(tick, nextDelay);
+    };
+
+    tick();
+  }
+
+  private stopTypingAnimation(): void {
+    if (this.typingTimer !== null) {
+      window.clearTimeout(this.typingTimer);
+      this.typingTimer = null;
+    }
+  }
+
+  private syncAudioForActive(): void {
+    const active = this.activeVideo();
+    if (!active) {
+      this.demoMusicService.stopAll();
+      return;
+    }
+
+    const video = this.activeVideoRef?.nativeElement;
+    if (!video || video.paused || !this.isPlaying() || this.autoplayBlocked()) {
+      this.demoMusicService.stop(`hero:${active.id}`);
+      return;
+    }
+
+    if (active.soundEnabled === false) {
+      if (!this.demoMusicService.musicReady()) {
+        this.demoMusicService.prime();
+        this.demoMusicService.stop(`hero:${active.id}`);
+        return;
+      }
+      video.muted = true;
+      if (this.isMuted()) {
+        this.demoMusicService.stop(`hero:${active.id}`);
+      } else {
+        this.demoMusicService.start(`hero:${active.id}`);
+      }
+      return;
+    }
+
+    video.muted = this.isMuted();
+    this.demoMusicService.stop(`hero:${active.id}`);
   }
 }

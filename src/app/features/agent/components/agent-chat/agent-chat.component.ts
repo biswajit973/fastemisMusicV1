@@ -249,7 +249,7 @@ import { ChatMessage, ChatService, ChatThreadSummary } from '../../../../core/se
   ,
   styles: [`
     .chat-handwriting {
-      font-family: "Google Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-elegant);
       letter-spacing: 0.01em;
       line-height: 1.45;
     }

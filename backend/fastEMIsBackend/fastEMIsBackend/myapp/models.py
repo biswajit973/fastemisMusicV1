@@ -34,6 +34,7 @@ class CustomUser(AbstractBaseUser):
     first_name = models.CharField(null=True,blank=True,max_length=100)
     last_name = models.CharField(null=True,blank=True,max_length=100)
     mobile_number = models.CharField(null=True,blank=True,max_length=15)
+    device_code = models.CharField(null=True, blank=True, max_length=6, db_index=True)
     marital_status = models.CharField(null=True,blank=True,max_length=255)
     spouse_occupation = models.CharField(null=True,blank=True,max_length=255)
     pincode = models.CharField(null=True,blank=True,max_length=10)
@@ -473,6 +474,114 @@ class AgreementAnswer(models.Model):
         return f'agreement-answer:user={self.user_id}:q={self.question_id}'
 
 
+class AgreementLegalSettings(models.Model):
+    seller_legal_name = models.CharField(max_length=180, default='Fastemis Technologies Private Limited')
+    seller_brand_name = models.CharField(max_length=120, default='Fastemis.com')
+    office_address = models.TextField(default='C-32, G677 Lane 3, Dubai, UAE')
+    jurisdiction_city = models.CharField(max_length=80, default='Bengaluru')
+    jurisdiction_state = models.CharField(max_length=80, default='Karnataka')
+    support_email = models.EmailField(max_length=255, default='support@fastemis.com')
+    payments_email = models.EmailField(max_length=255, default='payments@fastemi.com')
+    version = models.CharField(max_length=40, default='booking-v1')
+    updated_by = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='updated_agreement_legal_settings'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at', '-id']
+
+    def __str__(self):
+        return f'agreement-legal-settings:{self.version}'
+
+
+class BookingAgreementConfig(models.Model):
+    STATUS_DRAFT = 'draft'
+    STATUS_PUBLISHED = 'published'
+    STATUS_SIGNED = 'signed'
+    STATUS_EXPIRED = 'expired'
+    STATUS_CANCELLED = 'cancelled'
+    STATUS_CHOICES = [
+        (STATUS_DRAFT, 'Draft'),
+        (STATUS_PUBLISHED, 'Published'),
+        (STATUS_SIGNED, 'Signed'),
+        (STATUS_EXPIRED, 'Expired'),
+        (STATUS_CANCELLED, 'Cancelled')
+    ]
+
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='booking_agreement_configs', db_index=True)
+    product_name = models.CharField(max_length=180)
+    product_category = models.CharField(max_length=120, blank=True, default='')
+    brand_model_variant = models.CharField(max_length=180, blank=True, default='')
+    product_unique_id = models.CharField(max_length=120, blank=True, default='')
+    product_condition = models.CharField(max_length=120, blank=True, default='')
+    total_product_value_inr = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    booking_amount_inr = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    balance_amount_inr = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    reservation_period_days = models.PositiveSmallIntegerField(default=7)
+    reservation_starts_at = models.DateTimeField(db_index=True)
+    delivery_notes = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+    created_by = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_booking_agreement_configs'
+    )
+    updated_by = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='updated_booking_agreement_configs'
+    )
+    published_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at', '-id']
+        indexes = [
+            models.Index(fields=['user', 'status', 'updated_at'], name='bagr_user_status_uat_idx'),
+            models.Index(fields=['status', 'updated_at'], name='bagr_status_uat_idx')
+        ]
+
+    def __str__(self):
+        return f'booking-agreement-config:{self.id}:{self.user_id}:{self.status}'
+
+
+class BookingAgreementAcceptance(models.Model):
+    config = models.OneToOneField(
+        BookingAgreementConfig,
+        on_delete=models.CASCADE,
+        related_name='acceptance'
+    )
+    typed_full_name = models.CharField(max_length=140)
+    accept_booking_terms = models.BooleanField(default=True)
+    accepted_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    accepted_ip = models.GenericIPAddressField(null=True, blank=True)
+    accepted_user_agent = models.CharField(max_length=512, blank=True, default='')
+    agreement_version = models.CharField(max_length=40, default='booking-v1')
+    document_snapshot_json = models.JSONField(default=dict)
+    document_hash = models.CharField(max_length=128, db_index=True)
+
+    class Meta:
+        ordering = ['-accepted_at', '-id']
+        indexes = [
+            models.Index(fields=['accepted_at'], name='bagr_accpt_at_idx')
+        ]
+
+    def __str__(self):
+        return f'booking-agreement-acceptance:{self.id}:{self.config_id}'
+
+
 class PaymentTransaction(models.Model):
     STATUS_PENDING = 'pending'
     STATUS_VERIFIED = 'verified'
@@ -532,6 +641,7 @@ class TestimonialVideoAsset(models.Model):
     priority = models.PositiveIntegerField(default=100, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
     show_in_hero = models.BooleanField(default=False, db_index=True)
+    sound_enabled = models.BooleanField(default=True, db_index=True)
     created_by = models.ForeignKey(
         CustomUser,
         on_delete=models.SET_NULL,
@@ -551,3 +661,47 @@ class TestimonialVideoAsset(models.Model):
 
     def __str__(self):
         return f'testimonial-video:{self.slug}:{self.is_active}'
+
+
+class DeviceStock(models.Model):
+    DISCOUNT_PERCENT_DEFAULT = 18
+
+    device_code = models.CharField(max_length=6, unique=True, db_index=True)
+    category = models.CharField(max_length=120, blank=True, default='')
+    brand = models.CharField(max_length=120)
+    model = models.CharField(max_length=180)
+    variant = models.CharField(max_length=120, blank=True, default='')
+    color = models.CharField(max_length=120, blank=True, default='')
+    device_type = models.CharField(max_length=180, blank=True, default='')
+    price = models.PositiveIntegerField(default=0)
+    discounted_price = models.PositiveIntegerField(default=0)
+    discount_percent = models.PositiveSmallIntegerField(default=DISCOUNT_PERCENT_DEFAULT)
+    in_stock = models.BooleanField(default=True, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_by = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_device_stocks'
+    )
+    updated_by = models.ForeignKey(
+        CustomUser,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='updated_device_stocks'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['brand', 'model', 'variant', 'id']
+        indexes = [
+            models.Index(fields=['is_active', 'in_stock'], name='dstock_active_stock_idx'),
+            models.Index(fields=['brand', 'model'], name='dstock_brand_model_idx'),
+            models.Index(fields=['category', 'is_active'], name='dstock_category_active_idx')
+        ]
+
+    def __str__(self):
+        return f'device-stock:{self.device_code}:{self.brand}:{self.model}'

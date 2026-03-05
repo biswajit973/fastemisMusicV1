@@ -16,9 +16,9 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
     <section id="partnersList" class="py-16 md:py-24 bg-surface-2 min-h-screen">
       <div class="container">
         <div class="text-center mb-10">
-          <h2 class="text-3xl md:text-4xl text-primary mb-3">Our Finance Partners</h2>
+          <h2 class="text-3xl md:text-4xl text-primary mb-3">Pick Your EMI Partner</h2>
           <p class="text-secondary text-base lg:text-lg max-w-2xl mx-auto">
-            30+ verified NBFC partners across India. All RBI compliant. All background verified.
+            Compare trusted partners and choose a plan for premium gadgets. Apply now before slots move to others.
           </p>
         </div>
 
@@ -41,8 +41,8 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
             </div>
           </div>
-          <h3 class="text-lg font-bold text-primary mb-2">Connecting to Partners...</h3>
-          <p class="text-sm text-secondary mb-10">Fetching the latest offers from top licensed institutions.</p>
+          <h3 class="text-lg font-bold text-primary mb-2">Loading Partner Offers</h3>
+          <p class="text-sm text-secondary mb-10">Loading latest EMI offers for premium gadgets.</p>
           
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full opacity-50">
             <app-card *ngFor="let i of [1,2,3]" class="h-full block">
@@ -74,11 +74,11 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
                 </div>
                 <div>
                   <h3 class="font-bold text-lg text-primary leading-tight">{{ partner.name }}</h3>
-                  <div class="text-xs text-muted mt-1">Verified Partner</div>
+                  <div class="text-xs text-muted mt-1">Verified Finance Partner</div>
                 </div>
               </div>
               
-              <app-badge *ngIf="partner.rating >= 4.8" variant="success">⭐ Top Rated</app-badge>
+              <app-badge *ngIf="partner.rating >= 4.8" variant="success">Top Rated</app-badge>
             </div>
 
             <app-star-rating [rating]="partner.rating" [count]="partner.review_count" class="mb-4 block"></app-star-rating>
@@ -86,15 +86,15 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
             <!-- Details Table -->
             <div class="bg-surface-2 rounded-lg p-3 mb-4 space-y-2 border border-border">
               <div class="flex justify-between text-sm">
-                <span class="text-muted">Max Amount</span>
+                <span class="text-muted">Max Finance Amount</span>
                 <span class="font-mono font-medium text-primary">{{ partner.max_amount | currencyGlobal }}</span>
               </div>
               <div class="flex justify-between text-sm">
-                <span class="text-muted">Processing Fee</span>
+                <span class="text-muted">Fee</span>
                 <span class="font-medium text-primary">{{ partner.processing_fee }}%</span>
               </div>
               <div class="flex justify-between text-sm">
-                <span class="text-muted">Tenure Options</span>
+                <span class="text-muted">EMI Months</span>
                 <span class="font-medium text-primary">{{ partner.tenure_options.join('/') }} months</span>
               </div>
             </div>
@@ -103,7 +103,7 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
             <div class="flex items-center gap-2 text-xs text-muted mb-6">
               <span>Est. {{ partner.founded_year }}</span>
               <span>&bull;</span>
-              <span *ngIf="partner.rbi_approved" class="flex items-center gap-1">Globally Regulated <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-success"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+              <span *ngIf="partner.rbi_approved" class="flex items-center gap-1">Regulated <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-success"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
               <span>&bull;</span>
               <span *ngIf="partner.nbfc_registered" class="flex items-center gap-1">Licensed <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-success"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
             </div>
@@ -118,7 +118,7 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
               variant="primary" 
               [fullWidth]="true"
               (onClick)="onPartnerCtaClick($event, partner)">
-              Check Eligibility &rarr;
+              Start EMI Check
             </app-button>
           </app-card>
         </div>
@@ -134,8 +134,8 @@ export class HomePartnerGridComponent {
 
   filters = [
     { id: 'all', label: 'All Partners' },
-    { id: 'top-rated', label: '⭐ Top Rated' },
-    { id: 'zero-fee', label: '0% Processing Fee' },
+    { id: 'top-rated', label: 'Top Rated' },
+    { id: 'zero-fee', label: 'Zero Fee' },
     { id: 'high-amount', label: 'Up to ₹5L' }
   ];
 

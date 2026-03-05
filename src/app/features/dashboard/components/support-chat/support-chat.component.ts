@@ -10,7 +10,7 @@ import { ChatMessage, ChatService, ChatThreadSummary } from '../../../../core/se
   imports: [CommonModule, RouterLink, FormsModule],
   styles: [`
     .chat-font {
-      font-family: "Google Sans", "Segoe UI", sans-serif;
+      font-family: var(--font-body);
     }
   `],
   template: `

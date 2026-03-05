@@ -7,7 +7,6 @@ import { PartnerNavbarComponent } from './sections/partner-navbar/partner-navbar
 import { PartnerHeroComponent } from './sections/partner-hero/partner-hero.component';
 import { PartnerOfferingsComponent } from './sections/partner-offerings/partner-offerings.component';
 import { PartnerReviewsComponent } from './sections/partner-reviews/partner-reviews.component';
-import { PartnerFaqComponent } from './sections/partner-faq/partner-faq.component';
 import { HomeFooterComponent } from '../home/sections/footer/footer.component';
 import { Subscription } from 'rxjs';
 
@@ -20,7 +19,6 @@ import { Subscription } from 'rxjs';
         PartnerHeroComponent,
         PartnerOfferingsComponent,
         PartnerReviewsComponent,
-        PartnerFaqComponent,
         HomeFooterComponent
     ],
     template: `
@@ -36,9 +34,6 @@ import { Subscription } from 'rxjs';
         </section>
         <section id="partner-reviews">
           <app-partner-reviews [partner]="partner"></app-partner-reviews>
-        </section>
-        <section id="partner-faq">
-          <app-partner-faq [partner]="partner"></app-partner-faq>
         </section>
       </main>
 

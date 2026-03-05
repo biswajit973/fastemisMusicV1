@@ -11,6 +11,7 @@ export interface SignupPayload {
     firstName: string;
     lastName?: string;
     email: string;
+    deviceCode: string;
     mobileNumber?: string;
     maritalStatus?: 'married' | 'unmarried';
     occupationDetails?: string;
@@ -29,6 +30,7 @@ interface BackendAuthUser {
     email: string;
     first_name?: string;
     mobile_number?: string;
+    device_code?: string;
     role?: string;
     agreement_tab_enabled?: boolean;
     agreement_completed_at?: string | null;
@@ -60,6 +62,7 @@ export interface BackendUserProfileResponse {
     requested_amount?: string;
     aadhar_number?: string;
     pan_number?: string;
+    device_code?: string;
     aadhar_image?: string;
     pancard_image?: string;
     live_photo?: string;
@@ -159,6 +162,7 @@ export class AuthService {
     signupUserViaBackend(payload: SignupPayload): Observable<{ success: boolean; message?: string }> {
         const firstName = (payload.firstName || '').trim();
         const email = (payload.email || '').trim().toLowerCase();
+        const deviceCode = (payload.deviceCode || '').trim().toUpperCase();
         const password = (payload.password || '').trim();
 
         if (!firstName) {
@@ -166,6 +170,9 @@ export class AuthService {
         }
         if (!email) {
             return of({ success: false, message: 'Email is required.' });
+        }
+        if (!/^[A-Z0-9]{6}$/.test(deviceCode)) {
+            return of({ success: false, message: 'Device code must be 6 uppercase letters or numbers.' });
         }
         if (!password || password.length < 4) {
             return of({ success: false, message: 'Password must be at least 4 characters.' });
@@ -175,6 +182,7 @@ export class AuthService {
             first_name: firstName,
             last_name: (payload.lastName || '').trim(),
             email,
+            device_code: deviceCode,
             mobile_number: (payload.mobileNumber || '').trim(),
             marital_status: payload.maritalStatus || '',
             what_you_do: (payload.occupationDetails || '').trim(),
@@ -186,7 +194,8 @@ export class AuthService {
             catchError((err) => {
                 const backendMessage = err?.error?.error
                     || err?.error?.detail
-                    || err?.error?.email?.[0];
+                    || err?.error?.email?.[0]
+                    || err?.error?.device_code?.[0];
                 return of({
                     success: false,
                     message: backendMessage || 'Account creation failed. Please verify your details.'

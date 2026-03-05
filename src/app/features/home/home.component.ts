@@ -6,7 +6,6 @@ import { HomeStatsComponent } from './sections/stats-bar/stats-bar.component';
 import { HomeHowItWorksComponent } from './sections/how-it-works/how-it-works.component';
 import { HomePartnerGridComponent } from './sections/partner-grid/partner-grid.component';
 import { HomeTrustComponent } from './sections/trust-signals/trust-signals.component';
-import { HomeFaqComponent } from './sections/faq/faq.component';
 import { HomeFooterComponent } from './sections/footer/footer.component';
 import { LocationCheckComponent } from './sections/location-check/location-check.component';
 import { TopEmiDevicesComponent } from './sections/top-emi-devices/top-emi-devices.component';
@@ -26,7 +25,6 @@ import { firstValueFrom } from 'rxjs';
     TopEmiDevicesComponent,
     HomePartnerGridComponent,
     HomeTrustComponent,
-    HomeFaqComponent,
     HomeFooterComponent,
     LocationCheckComponent
   ],
@@ -43,7 +41,6 @@ import { firstValueFrom } from 'rxjs';
         (partnerSelect)="onPartnerSelected($event)">
       </app-home-partner-grid>
       <app-home-trust></app-home-trust>
-      <app-home-faq></app-home-faq>
     </main>
 
     <app-home-footer></app-home-footer>
@@ -57,9 +54,9 @@ import { firstValueFrom } from 'rxjs';
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
         </div>
         <div class="flex-1">
-          <p class="text-xs font-bold text-success uppercase tracking-wider mb-0.5">EMI Plan Approved</p>
+          <p class="text-xs font-bold text-success uppercase tracking-wider mb-0.5">New EMI Approval</p>
           <p class="text-sm font-medium text-primary leading-snug">
-            <span class="font-bold">{{ activeNotification()?.name }}</span> just got approved for <span class="font-mono font-bold text-success">{{ activeNotification()?.amount }}</span> via FastEMIs from {{ activeNotification()?.partner }}.
+            <span class="font-bold">{{ activeNotification()?.name }}</span> just booked <span class="font-mono font-bold text-success">{{ activeNotification()?.amount }}</span> EMI with {{ activeNotification()?.partner }}.
           </p>
           <p class="text-[10px] text-muted mt-1">{{ activeNotification()?.timeAgo }}</p>
         </div>
@@ -98,11 +95,11 @@ export class HomeComponent implements OnInit {
 
   startFakeNotifications() {
     const names = [
-      'Michael Sterling', 'Sarah Jenkins', 'David Rossi', 'Emma Chen', 'William Hayes',
-      'Jessica Miller', 'Anthony Cruz', 'Olivia Bennett', 'Daniel Kim', 'Sophia Martinez',
-      'Lucas Silva', 'Elena Ivanov'
+      'Aarav Sharma', 'Riya Patel', 'Vikram Singh', 'Neha Gupta', 'Rahul Mehta',
+      'Pooja Nair', 'Karan Verma', 'Ananya Das', 'Rohit Jain', 'Sneha Iyer',
+      'Arjun Rao', 'Meera Kapoor'
     ];
-    const partners = ['Chase Bank', 'Bank of America', 'Wells Fargo', 'Citibank', 'Barclays', 'HSBC', 'Standard Chartered'];
+    const partners = ['Coinvault Finance', 'FastEMIs Partner Desk', 'PrimeLend Team', 'Verified NBFC Network'];
     const times = ['Just now', '1m ago', '2m ago', '30s ago'];
 
     // Initial pop after 3 seconds

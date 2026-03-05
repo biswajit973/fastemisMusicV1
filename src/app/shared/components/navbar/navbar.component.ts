@@ -21,6 +21,8 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
               class="px-3 py-2 rounded-lg text-sm text-secondary hover:text-primary hover:bg-surface-2 no-underline">Home</a>
             <a href="#" (click)="findVendor($event)"
               class="px-3 py-2 rounded-lg text-sm text-secondary hover:text-primary hover:bg-surface-2 no-underline">Vendors</a>
+            <a routerLink="/stocks" routerLinkActive="bg-surface-2 text-primary"
+              class="px-3 py-2 rounded-lg text-sm text-secondary hover:text-primary hover:bg-surface-2 no-underline">Stocks</a>
             <a routerLink="/testimonials-all" routerLinkActive="bg-surface-2 text-primary"
               class="px-3 py-2 rounded-lg text-sm text-secondary hover:text-primary hover:bg-surface-2 no-underline">Testimonials</a>
             <a routerLink="/sign-up" routerLinkActive="bg-surface-2 text-primary"
@@ -67,6 +69,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
       <nav class="px-3 py-2 space-y-1">
         <a routerLink="/" (click)="closeMenus()" class="block rounded-lg px-3 py-2.5 text-sm text-primary no-underline hover:bg-surface-2">Home</a>
         <a href="#" (click)="findVendor($event)" class="block rounded-lg px-3 py-2.5 text-sm text-primary no-underline hover:bg-surface-2">Vendors</a>
+        <a routerLink="/stocks" (click)="closeMenus()" class="block rounded-lg px-3 py-2.5 text-sm text-primary no-underline hover:bg-surface-2">Stocks</a>
         <a routerLink="/testimonials-all" (click)="closeMenus()" class="block rounded-lg px-3 py-2.5 text-sm text-primary no-underline hover:bg-surface-2">Testimonials</a>
         <a routerLink="/sign-up" (click)="closeMenus()" class="block rounded-lg px-3 py-2.5 text-sm text-primary no-underline hover:bg-surface-2">Register</a>
 

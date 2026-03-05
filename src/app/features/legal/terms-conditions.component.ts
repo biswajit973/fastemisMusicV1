@@ -45,20 +45,20 @@ interface TermsSection {
           </article>
         </section>
 
-        <section class="rounded-2xl border border-red-300 bg-red-50 p-5 md:p-6 shadow-sm mt-6">
-          <h2 class="text-lg md:text-xl font-bold text-red-700 mb-3">FINAL LEGAL WARNING</h2>
-          <p class="text-sm md:text-base text-red-700 mb-3">
+        <section class="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-sm mt-6">
+          <h2 class="text-lg md:text-xl font-bold text-primary mb-3">Important Legal Notice</h2>
+          <p class="text-sm md:text-base text-secondary mb-3">
             Failure to comply with EMI obligations may result in:
           </p>
           <ul class="space-y-2 list-disc pl-5">
-            <li class="text-sm md:text-base text-red-700">Immediate device lock</li>
-            <li class="text-sm md:text-base text-red-700">IMEI blocking</li>
-            <li class="text-sm md:text-base text-red-700">Physical recovery</li>
-            <li class="text-sm md:text-base text-red-700">Legal proceedings</li>
-            <li class="text-sm md:text-base text-red-700">Financial penalties</li>
-            <li class="text-sm md:text-base text-red-700">Credit impact (if applicable)</li>
+            <li class="text-sm md:text-base text-secondary">Immediate device lock</li>
+            <li class="text-sm md:text-base text-secondary">IMEI blocking</li>
+            <li class="text-sm md:text-base text-secondary">Physical recovery</li>
+            <li class="text-sm md:text-base text-secondary">Legal proceedings</li>
+            <li class="text-sm md:text-base text-secondary">Financial penalties</li>
+            <li class="text-sm md:text-base text-secondary">Credit impact (if applicable)</li>
           </ul>
-          <p class="text-sm md:text-base text-red-700 mt-4 font-semibold">
+          <p class="text-sm md:text-base text-secondary mt-4 font-medium">
             By proceeding with purchase, the customer confirms full understanding and acceptance of this strict no-refund agreement.
           </p>
         </section>
@@ -85,6 +85,22 @@ export class TermsConditionsComponent {
     },
     {
       id: 2,
+      title: 'Booking Amount & Reservation',
+      paragraphs: [
+        'For booking-based purchases, Fastemis may collect a booking amount (for example INR 7,500) to reserve a specific product for a limited reservation period.',
+        'After booking amount receipt, the product may be removed from sale and other buyer offers may be declined for that reservation window.'
+      ],
+      bullets: [
+        'Booking amount is non-refundable if buyer cancels after booking.',
+        'Booking amount is non-refundable if buyer does not pay the remaining balance within the reservation period.',
+        'Booking amount is non-refundable if buyer is unresponsive for more than 7 calendar days.',
+        'Booking amount is non-refundable if buyer refuses delivery without valid documented reason.',
+        'Booking amount is non-refundable if buyer breaches agreement terms or provides false details.',
+        'Refund may be considered only if Fastemis cannot deliver the promised product, delivers materially mismatched/defective product, or cancels due to stock unavailability/force majeure.'
+      ]
+    },
+    {
+      id: 3,
       title: 'Ownership of Device',
       paragraphs: [
         'All devices financed through EMI remain the exclusive legal property of Fastemis until full payment is completed.',
@@ -94,7 +110,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 3,
+      id: 4,
       title: 'EMI Payment Obligations',
       paragraphs: [
         'EMI must be paid strictly on or before the due date.',
@@ -109,7 +125,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 4,
+      id: 5,
       title: 'Default & Recovery Rights',
       paragraphs: [
         'If the customer fails to pay EMI on time, Fastemis reserves the absolute right to take recovery and legal action.',
@@ -127,7 +143,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 5,
+      id: 6,
       title: 'IMEI Lock & Device Control Consent',
       paragraphs: [
         'By purchasing under EMI, the customer gives full consent to device monitoring for financing security.',
@@ -136,13 +152,14 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 6,
-      title: 'STRICT NO REFUND POLICY (ABSOLUTE – NO EXCEPTIONS)',
+      id: 7,
+      title: 'No Refund Policy',
       paragraphs: [
-        'All payments made to Fastemis are 100% NON-REFUNDABLE under any and all circumstances.',
-        'There are absolutely NO EXCEPTIONS to this policy.'
+        'All payments made to Fastemis are non-refundable under this agreement, including booking amounts, down payments, EMIs paid, fees, penalties, and recovery charges.',
+        'This applies across cancellation, early closure, device return/repossession, policy violation, dissatisfaction, loss/theft/damage, and similar scenarios except where explicitly stated by Fastemis in writing.'
       ],
       bullets: [
+        'Booking amount (including INR 7,500 booking model, where applicable)',
         'Down payments',
         'All EMIs paid',
         'Processing fees',
@@ -158,7 +175,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 7,
+      id: 8,
       title: 'Agreement Violation',
       paragraphs: [
         'If the customer violates core terms, agreement may be terminated immediately and legal action may be initiated.',
@@ -176,7 +193,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 8,
+      id: 9,
       title: 'Device Transfer Strictly Prohibited',
       paragraphs: [
         'Customer cannot sell, rent, pledge, mortgage, gift, exchange, or transfer ownership until full EMI payment completion.',
@@ -184,7 +201,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 9,
+      id: 10,
       title: 'Loss, Theft or Damage',
       paragraphs: [
         'If the device is lost, stolen, damaged, or destroyed, customer must continue paying all EMIs until full payment completion.',
@@ -192,7 +209,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 10,
+      id: 11,
       title: 'Repossession Policy',
       paragraphs: [
         'If Fastemis repossesses the device due to default, all payments made shall be forfeited.',
@@ -202,7 +219,7 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 11,
+      id: 12,
       title: 'Early Closure Policy',
       paragraphs: [
         'Early repayment does not entitle customer to refund of any fees.',
@@ -211,14 +228,14 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 12,
+      id: 13,
       title: 'Recovery Charges',
       paragraphs: [
         'Each recovery attempt may incur additional service charges added to the outstanding amount.'
       ]
     },
     {
-      id: 13,
+      id: 14,
       title: 'Legal Action & Jurisdiction',
       paragraphs: [
         'Fastemis reserves the right to file civil recovery suits, initiate criminal proceedings where applicable, and report default to financial databases where legally permitted.',
@@ -226,14 +243,14 @@ export class TermsConditionsComponent {
       ]
     },
     {
-      id: 14,
+      id: 15,
       title: 'Indemnification',
       paragraphs: [
         'Customer agrees to indemnify and hold Fastemis harmless from financial losses, legal disputes, damages arising from misuse, and fraudulent conduct.'
       ]
     },
     {
-      id: 15,
+      id: 16,
       title: 'Policy Updates',
       paragraphs: [
         'Fastemis reserves the right to modify these Terms & Conditions at any time without prior notice.',

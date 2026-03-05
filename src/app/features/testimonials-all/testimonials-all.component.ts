@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  effect,
   HostListener,
   OnDestroy,
   OnInit,
@@ -14,6 +15,7 @@ import { CommonModule } from '@angular/common';
 import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
 import { DeviceClass, VideoManifestItem } from '../../core/models/video-manifest.model';
 import { VideoManifestService } from '../../core/services/video-manifest.service';
+import { DemoMusicService } from '../../core/services/demo-music.service';
 
 @Component({
   selector: 'app-testimonials-all',
@@ -29,10 +31,10 @@ import { VideoManifestService } from '../../core/services/video-manifest.service
       <div class="max-w-7xl mx-auto w-full relative z-10">
         <header class="text-center mb-8 md:mb-10 mt-3 md:mt-5">
           <h1 class="text-3xl md:text-5xl font-display font-extrabold text-primary leading-tight tracking-tight">
-            Real Customer Video Testimonials
+            Don't Wait. Buy Today. Get What You Want.
           </h1>
           <p class="text-secondary mt-4 max-w-3xl mx-auto text-base md:text-lg font-medium leading-relaxed">
-            Once you receive your product and feel satisfied, share your feedback video and get
+            See how customers are upgrading faster with FastEMIs. Once you receive your product and feel satisfied, share your feedback video and get
             <span class="text-accent font-bold">₹1,000 off</span> on your pending balance.
           </p>
         </header>
@@ -103,6 +105,13 @@ import { VideoManifestService } from '../../core/services/video-manifest.service
 
                 <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
 
+                <div
+                  *ngIf="isCardAudioLoading(i)"
+                  class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 bg-black/55 text-white">
+                  <div class="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  <div class="text-xs font-semibold">Loading audio...</div>
+                </div>
+
                 <button
                   type="button"
                   (click)="togglePlay(i)"
@@ -159,11 +168,24 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
   private autoplayRejectCount = 0;
   private videoErrorCount = 0;
 
-  constructor(private manifestService: VideoManifestService) { }
+  constructor(
+    private manifestService: VideoManifestService,
+    private demoMusicService: DemoMusicService
+  ) { }
 
   ngOnInit(): void {
     this.deviceClass = window.innerWidth < 768 ? 'mobile' : 'desktop';
     this.fetchManifest();
+    effect(() => {
+      const items = this.videos();
+      const index = this.activeIndex();
+      const active = items[index];
+      const ready = this.demoMusicService.musicReady();
+      if (!active || active.soundEnabled !== false || !ready || this.loading()) {
+        return;
+      }
+      window.setTimeout(() => this.playActiveMuted('music_ready'), 20);
+    });
   }
 
   ngAfterViewInit(): void {
@@ -180,6 +202,7 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
       this.scrollDebounceTimer = null;
     }
     this.videoEls?.forEach((ref) => ref.nativeElement.pause());
+    this.demoMusicService.stopAll();
   }
 
   @HostListener('window:resize')
@@ -200,6 +223,14 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
       window.clearTimeout(this.scrollDebounceTimer);
     }
     this.scrollDebounceTimer = window.setTimeout(() => this.updateCenteredActiveIndex(), 120);
+  }
+
+  isCardAudioLoading(index: number): boolean {
+    const item = this.videos()[index];
+    if (!item || item.soundEnabled !== false) {
+      return false;
+    }
+    return index === this.activeIndex() && !this.demoMusicService.musicReady();
   }
 
   scrollPrev(): void {
@@ -237,6 +268,13 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
       return;
     }
 
+    if (item.soundEnabled === false) {
+      const currentlyMuted = this.mutedState()[item.id] ?? false;
+      this.mutedState.update((prev) => ({ ...prev, [item.id]: !currentlyMuted }));
+      this.syncAudioForIndex(index);
+      return;
+    }
+
     const currentlyMuted = this.mutedState()[item.id] ?? true;
     if (currentlyMuted) {
       this.unmuteOnly(index);
@@ -262,10 +300,15 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
 
   onVideoPlay(id: string): void {
     this.playingState.update((prev) => ({ ...prev, [id]: true }));
+    const index = this.videos().findIndex((item) => item.id === id);
+    if (index >= 0) {
+      this.syncAudioForIndex(index);
+    }
   }
 
   onVideoPause(id: string): void {
     this.playingState.update((prev) => ({ ...prev, [id]: false }));
+    this.demoMusicService.stop(`testimonials:${id}`);
   }
 
   onVideoError(id: string, event: Event): void {
@@ -294,7 +337,7 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
       items.forEach((item, idx) => {
         loadMap[item.id] = idx === 0;
         readyMap[item.id] = false;
-        muteMap[item.id] = true;
+        muteMap[item.id] = item.soundEnabled ? true : false;
         playMap[item.id] = false;
       });
 
@@ -413,21 +456,34 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
       return;
     }
 
+    if (activeItem.soundEnabled === false && !this.demoMusicService.musicReady()) {
+      this.demoMusicService.prime();
+      activeVideo.pause();
+      return;
+    }
+
     this.pauseAllExcept(index);
 
     if (unmute) {
       this.unmuteOnly(index);
     } else {
-      activeVideo.muted = true;
-      this.mutedState.update((prev) => ({ ...prev, [activeItem.id]: true }));
+      if (activeItem.soundEnabled) {
+        activeVideo.muted = true;
+        this.mutedState.update((prev) => ({ ...prev, [activeItem.id]: true }));
+      } else {
+        activeVideo.muted = true;
+      }
     }
 
     const playPromise = activeVideo.play();
     if (!playPromise || typeof playPromise.then !== 'function') {
+      this.syncAudioForIndex(index);
       return;
     }
 
+    playPromise.then(() => this.syncAudioForIndex(index));
     playPromise.catch((error) => {
+      this.demoMusicService.stop(`testimonials:${activeItem.id}`);
       this.autoplayRejectCount += 1;
       console.warn('[video-metrics] testimonials:play-rejected', {
         id: activeItem.id,
@@ -458,6 +514,7 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
       const item = this.videos()[idx];
       if (item) {
         this.playingState.update((prev) => ({ ...prev, [item.id]: false }));
+        this.demoMusicService.stop(`testimonials:${item.id}`);
       }
     });
   }
@@ -469,11 +526,18 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
       if (!item) {
         return;
       }
+      if (item.soundEnabled === false) {
+        videoRef.nativeElement.muted = true;
+        nextMuted[item.id] = idx !== index;
+        return;
+      }
+
       const shouldMute = idx !== index;
       videoRef.nativeElement.muted = shouldMute;
       nextMuted[item.id] = shouldMute;
     });
     this.mutedState.set(nextMuted);
+    this.syncAudioForIndex(index);
   }
 
   private wrapIndex(index: number): number {
@@ -494,5 +558,34 @@ export class TestimonialsAllComponent implements OnInit, AfterViewInit, OnDestro
     const left = card.offsetLeft - (container.clientWidth - card.clientWidth) / 2;
     container.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
     this.setActiveIndex(index, 'manual_scroll');
+  }
+
+  private syncAudioForIndex(index: number): void {
+    const item = this.videos()[index];
+    const video = this.videoEls.get(index)?.nativeElement;
+    if (!item || !video) {
+      return;
+    }
+
+    if (item.soundEnabled) {
+      video.muted = this.mutedState()[item.id] ?? true;
+      this.demoMusicService.stop(`testimonials:${item.id}`);
+      return;
+    }
+
+    if (!this.demoMusicService.musicReady()) {
+      this.demoMusicService.prime();
+      this.demoMusicService.stop(`testimonials:${item.id}`);
+      return;
+    }
+
+    video.muted = true;
+    const isMuted = this.mutedState()[item.id] ?? false;
+    const isPlaying = this.playingState()[item.id] ?? !video.paused;
+    if (!isPlaying || video.paused || isMuted) {
+      this.demoMusicService.stop(`testimonials:${item.id}`);
+      return;
+    }
+    this.demoMusicService.start(`testimonials:${item.id}`);
   }
 }

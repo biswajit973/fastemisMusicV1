@@ -13,7 +13,7 @@ import { AgentUserApiService } from '../../core/services/agent-user-api.service'
     <div class="px-3 sm:px-5 lg:px-8 max-w-7xl mx-auto pb-8">
       <div class="mb-5">
         <h1 class="text-2xl sm:text-3xl font-display font-bold text-primary mb-1">Applicants Queue</h1>
-        <p class="text-sm text-secondary">Real-time signup and profile completion data from backend users.</p>
+        <p class="text-sm text-secondary">See latest sign-ups and profile completion status.</p>
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">

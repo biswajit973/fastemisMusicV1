@@ -10,6 +10,7 @@ export interface VideoManifestItem {
   durationSec: number;
   priority: number;
   active: boolean;
+  soundEnabled: boolean;
 }
 
 export interface VideoManifestResponse {

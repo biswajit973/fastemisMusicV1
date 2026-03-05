@@ -19,13 +19,13 @@ interface EmiVideo {
       <div class="container relative">
         <div class="mb-8 md:mb-10">
           <p class="inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-primary/10 text-primary mb-3">
-            Trending Picks
+            Buyer Demand
           </p>
           <h2 class="text-3xl md:text-4xl font-display font-bold text-primary mb-2">
-            Top EMI Devices In Recent Months
+            Most Wanted Gadgets On EMI
           </h2>
           <p class="text-secondary max-w-3xl">
-            Curated showcase from recent market trends and creator picks. Tap any card to preview video and compare device choices before you split your payment into easy EMI parts.
+            These are the gadgets people are booking now. Watch quick videos and choose fast before stock and approval slots move.
           </p>
         </div>
 
@@ -63,7 +63,7 @@ interface EmiVideo {
                   target="_blank"
                   rel="noopener"
                   class="text-[11px] font-medium text-primary hover:underline no-underline">
-                  Open
+                  Watch
                 </a>
               </div>
               <h3 class="text-sm font-semibold text-primary leading-snug min-h-[2.5rem]">{{ item.title }}</h3>
@@ -98,17 +98,17 @@ interface EmiVideo {
   `
 })
 export class TopEmiDevicesComponent {
-  readonly chips = ['Top Mobiles', 'Best Laptops', 'Gaming Consoles', 'Smart TVs', 'Creator Picks'];
+  readonly chips = ['Latest iPhone', 'Latest Laptops', 'Gaming Consoles', 'Premium Tech', 'Fast Approval Picks'];
 
   readonly videos: EmiVideo[] = [
-    { rank: 1, title: 'Best EMI Device Picks Right Now', category: 'Mobile', videoId: 'vcq5nMeg2SA' },
-    { rank: 2, title: 'Top Value Devices For Easy EMI Buyers', category: 'Laptop', videoId: '6HaRMiTfvks' },
-    { rank: 3, title: 'Most Popular EMI Gadget Shortlist', category: 'Mobile', videoId: 'MTtiyKc8f2g' },
-    { rank: 4, title: 'Premium Device Options In EMI Range', category: 'Television', videoId: 'JMnyNzr9KFw' },
-    { rank: 5, title: 'Smart Device Buying Guide For EMI Users', category: 'Laptop', videoId: 'fgfyEtqHhdI' },
-    { rank: 6, title: 'Trending Electronics For Split Payments', category: 'Gaming Console', videoId: '5AKl_cEB26c' },
-    { rank: 7, title: 'Creator Choice Devices For Monthly EMI', category: 'Mobile', videoId: 'ko8eNpR3iBY' },
-    { rank: 8, title: 'Recent EMI Device Highlights', category: 'Television', videoId: 'bCqnOn23LWE' }
+    { rank: 1, title: 'Latest iPhone Models People Are Buying On EMI', category: 'Mobile', videoId: 'vcq5nMeg2SA' },
+    { rank: 2, title: 'Best Laptops To Buy With Monthly Part Payment', category: 'Laptop', videoId: '6HaRMiTfvks' },
+    { rank: 3, title: 'Top Premium Phones In Easy EMI Plans', category: 'Mobile', videoId: 'MTtiyKc8f2g' },
+    { rank: 4, title: 'Premium Gadget Picks Before Next Price Jump', category: 'Television', videoId: 'JMnyNzr9KFw' },
+    { rank: 5, title: 'Fast Guide For Buying Expensive Tech On EMI', category: 'Laptop', videoId: 'fgfyEtqHhdI' },
+    { rank: 6, title: 'Gaming Console Deals With Easy Monthly EMI', category: 'Gaming Console', videoId: '5AKl_cEB26c' },
+    { rank: 7, title: 'Top Devices Selling Fast This Week', category: 'Mobile', videoId: 'ko8eNpR3iBY' },
+    { rank: 8, title: 'Premium Home Tech With No Cost EMI Options', category: 'Television', videoId: 'bCqnOn23LWE' }
   ];
 
   activeEmbedUrl = signal<SafeResourceUrl | null>(null);

@@ -184,6 +184,7 @@ export class BreadcrumbsComponent implements OnInit, OnDestroy {
       return [
         { label: 'Applicants', url: '/agent', helper: 'Signed-up users and profile review' },
         { label: 'All Chats', url: '/agent/chats', helper: 'Search, favorite, and open chat threads' },
+        { label: 'Device Stocks', url: '/agent/stocks', helper: 'Manage device list and availability' },
         { label: 'Payments', url: '/agent/payments', helper: 'Global QR/bank config and transaction logs' },
         { label: 'Agreements', url: '/agent/agreements', helper: 'Manage agreement questions and resets' },
         { label: 'Community', url: '/agent/community', helper: 'Community feed moderation' }
@@ -195,7 +196,7 @@ export class BreadcrumbsComponent implements OnInit, OnDestroy {
         { label: 'Dashboard', url: '/dashboard', helper: 'Current status and primary actions' },
         { label: 'Send Payments', url: '/dashboard/send-payments', helper: 'Live payment details and history' },
         { label: 'Chat With Support', url: '/dashboard/support', helper: 'Direct chat with Support Executive' },
-        { label: 'Private PMs', url: '/dashboard/messages', helper: 'Community private chat threads' },
+        { label: 'Private Chats', url: '/dashboard/messages', helper: 'Community private chat threads' },
         { label: 'Profile Details', url: '/dashboard/profile', helper: 'Profile summary and completion' }
       ];
       if (this.authService.currentUserSignal()?.agreementTabEnabled) {
@@ -211,6 +212,7 @@ export class BreadcrumbsComponent implements OnInit, OnDestroy {
     return [
       { label: 'Home', url: '/', helper: 'Landing page and featured content' },
       { label: 'Vendors', url: '/partner/coinvault-finance', helper: 'Partner details and serviceability' },
+      { label: 'Stocks', url: '/stocks', helper: 'Browse devices and copy your device code' },
       { label: 'Testimonials', url: '/testimonials-all', helper: 'Customer video testimonials' },
       { label: 'Sign In', url: '/sign-in', helper: 'User login page' },
       { label: 'Vendor Login', url: '/agent-sign-in', helper: 'Agent passcode login' },

@@ -11,6 +11,7 @@ export interface AgentVideoItem {
   priority: number;
   is_active: boolean;
   show_in_hero: boolean;
+  sound_enabled: boolean;
   has_source: boolean;
   created_at: string | null;
   updated_at: string | null;
@@ -22,4 +23,3 @@ export interface AgentVideoListResponse {
   active_count: number;
   hero_count: number;
 }
-

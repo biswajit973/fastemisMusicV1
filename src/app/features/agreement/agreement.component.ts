@@ -10,17 +10,18 @@ import {
   signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApplicationService } from '../../core/services/application.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { AgreementApiService } from '../../core/services/agreement-api.service';
-import { AgreementAnswerChoice, AgreementQuestionItem } from '../../core/models/agreement.model';
+import { AgreementAnswerChoice, AgreementQuestionItem, BookingAgreementCurrentPayload } from '../../core/models/agreement.model';
 import { ScreenshotBlockDirective } from '../../shared/directives/screenshot-block.directive';
 
 @Component({
   selector: 'app-agreement',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   hostDirectives: [ScreenshotBlockDirective],
   template: `
     <div class="min-h-screen bg-surface-2 flex flex-col">
@@ -53,12 +54,33 @@ import { ScreenshotBlockDirective } from '../../shared/directives/screenshot-blo
           <div class="w-10 h-10 border-4 border-surface-3 border-t-primary rounded-full animate-spin"></div>
         </div>
 
-        <section *ngIf="!loading() && !agreementEnabled()" class="rounded-xl border border-warning/40 bg-warning/10 p-4">
-          <p class="text-sm font-semibold text-warning mb-1">Agreement is currently disabled</p>
-          <p class="text-xs text-secondary">Support team has not enabled agreement for your account yet. Please check later.</p>
+        <section *ngIf="!loading()" class="mb-4">
+          <div class="inline-flex rounded-xl border border-border bg-surface-2 p-1">
+            <button
+              type="button"
+              (click)="switchAgreementTab('agreement1')"
+              class="px-3 py-2 rounded-lg text-xs font-semibold transition-standard"
+              [ngClass]="activeAgreementTab() === 'agreement1' ? 'bg-primary text-white' : 'text-secondary hover:bg-surface'">
+              Agreement 1
+            </button>
+            <button
+              type="button"
+              (click)="switchAgreementTab('agreement2')"
+              [disabled]="!canOpenAgreement2Tab()"
+              class="px-3 py-2 rounded-lg text-xs font-semibold transition-standard disabled:opacity-50"
+              [ngClass]="activeAgreementTab() === 'agreement2' ? 'bg-primary text-white' : 'text-secondary hover:bg-surface'">
+              Agreement 2
+            </button>
+          </div>
         </section>
 
-        <ng-container *ngIf="!loading() && agreementEnabled()">
+        <ng-container *ngIf="!loading() && activeAgreementTab() === 'agreement1'">
+          <section *ngIf="!agreementEnabled()" class="rounded-xl border border-warning/40 bg-warning/10 p-4">
+            <p class="text-sm font-semibold text-warning mb-1">Agreement is currently disabled</p>
+            <p class="text-xs text-secondary">Support team has not enabled agreement for your account yet. Please check later.</p>
+          </section>
+
+          <ng-container *ngIf="agreementEnabled()">
           <section class="mb-4 p-4 rounded-xl bg-surface-2 border border-border">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-sm font-semibold text-primary">Agreement Progress</div>
@@ -265,9 +287,246 @@ import { ScreenshotBlockDirective } from '../../shared/directives/screenshot-blo
               Submitted at {{ formatDateTime(agreementCompletedAt()) }}. All fields are readonly now.
             </p>
           </section>
+          </ng-container>
+        </ng-container>
+
+        <ng-container *ngIf="!loading() && activeAgreementTab() === 'agreement2'">
+          <section *ngIf="!agreementEnabled()" class="rounded-xl border border-warning/40 bg-warning/10 p-4">
+            <p class="text-sm font-semibold text-warning mb-1">Agreement is currently disabled</p>
+            <p class="text-xs text-secondary">Support team has not enabled agreement for your account yet. Please check later.</p>
+          </section>
+
+          <section *ngIf="agreementEnabled() && !agreementComplete()" class="rounded-xl border border-warning/40 bg-warning/10 p-4">
+            <p class="text-sm font-semibold text-warning mb-1">Complete Agreement 1 first</p>
+            <p class="text-xs text-secondary">Agreement 2 unlocks only after Agreement 1 is completed.</p>
+          </section>
+
+          <section *ngIf="agreementEnabled() && agreementComplete() && !bookingAgreementCurrent()" class="rounded-xl border border-border bg-surface p-4">
+            <p class="text-sm font-semibold text-primary mb-1">Agreement 2 not available yet</p>
+            <p class="text-xs text-secondary">Support team has not published your Booking & Purchase Agreement yet.</p>
+          </section>
+
+          <section *ngIf="agreementEnabled() && agreementComplete() && bookingAgreementCurrent()" class="rounded-xl border border-[#e8ddc7] bg-[#fffef9] p-4 md:p-6 mb-4">
+            <h2 class="text-xl font-bold text-primary mb-2">Booking & Purchase Agreement</h2>
+            <p class="text-xs text-secondary mb-4">Governed by the Indian Contract Act, 1872 & Consumer Protection Act, 2019</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mb-4">
+              <div class="rounded-lg border border-border bg-surface p-3">
+                <div class="text-xs text-muted mb-1">Buyer Name</div>
+                <div class="font-semibold text-primary">{{ bookingAgreementCurrent()?.buyer?.full_name || 'Not filled yet' }}</div>
+              </div>
+              <div class="rounded-lg border border-border bg-surface p-3">
+                <div class="text-xs text-muted mb-1">Email</div>
+                <div class="font-semibold text-primary">{{ bookingAgreementCurrent()?.buyer?.email || 'Not filled yet' }}</div>
+              </div>
+              <div class="rounded-lg border border-border bg-surface p-3">
+                <div class="text-xs text-muted mb-1">Mobile</div>
+                <div class="font-semibold text-primary">{{ bookingAgreementCurrent()?.buyer?.mobile_number || 'Not filled yet' }}</div>
+              </div>
+              <div class="rounded-lg border border-border bg-surface p-3">
+                <div class="text-xs text-muted mb-1">Address</div>
+                <div class="font-semibold text-primary">
+                  {{ bookingAgreementCurrent()?.buyer?.address?.full_address || 'Not filled yet' }},
+                  {{ bookingAgreementCurrent()?.buyer?.address?.city || 'NA' }} - {{ bookingAgreementCurrent()?.buyer?.address?.pincode || 'NA' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-border bg-surface p-3 mb-4">
+              <p class="text-sm font-semibold text-primary mb-2">Product Reservation Details</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-secondary">
+                <div><span class="font-medium text-primary">Product:</span> {{ bookingAgreementCurrent()?.config?.product_name }}</div>
+                <div><span class="font-medium text-primary">Category:</span> {{ bookingAgreementCurrent()?.config?.product_category || 'NA' }}</div>
+                <div><span class="font-medium text-primary">Brand/Model:</span> {{ bookingAgreementCurrent()?.config?.brand_model_variant || 'NA' }}</div>
+                <div><span class="font-medium text-primary">Unique ID:</span> {{ bookingAgreementCurrent()?.config?.product_unique_id || 'NA' }}</div>
+                <div><span class="font-medium text-primary">Condition:</span> {{ bookingAgreementCurrent()?.config?.product_condition || 'NA' }}</div>
+                <div><span class="font-medium text-primary">Reservation Period:</span> {{ bookingAgreementCurrent()?.config?.reservation_period_days }} days</div>
+                <div><span class="font-medium text-primary">Total Value:</span> INR {{ bookingAgreementCurrent()?.config?.total_product_value_inr }}</div>
+                <div><span class="font-medium text-primary">Booking Amount:</span> INR {{ bookingAgreementCurrent()?.config?.booking_amount_inr }}</div>
+                <div><span class="font-medium text-primary">Balance:</span> INR {{ bookingAgreementCurrent()?.config?.balance_amount_inr }}</div>
+                <div><span class="font-medium text-primary">Reservation Start:</span> {{ formatDateTime(bookingAgreementCurrent()?.config?.reservation_starts_at || null) }}</div>
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-border bg-surface p-3 mb-4">
+              <p class="text-sm font-semibold text-primary mb-2">Legal Settings</p>
+              <div class="text-sm text-secondary space-y-1">
+                <p><span class="font-medium text-primary">Seller:</span> {{ bookingAgreementCurrent()?.legalSettings?.seller_legal_name }}</p>
+                <p><span class="font-medium text-primary">Brand:</span> {{ bookingAgreementCurrent()?.legalSettings?.seller_brand_name }}</p>
+                <p><span class="font-medium text-primary">Office:</span> {{ bookingAgreementCurrent()?.legalSettings?.office_address }}</p>
+                <p><span class="font-medium text-primary">Jurisdiction:</span> {{ bookingAgreementCurrent()?.legalSettings?.jurisdiction_city }}, {{ bookingAgreementCurrent()?.legalSettings?.jurisdiction_state }}</p>
+              </div>
+            </div>
+
+            <div *ngIf="bookingAgreement2Complete()" class="rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-success">
+              Agreement 2 is signed and locked.
+              <div class="text-xs text-secondary mt-1">
+                Signed at {{ formatDateTime(bookingAgreementCurrent()?.acceptance?.accepted_at || null) }}
+              </div>
+            </div>
+
+            <div *ngIf="!bookingAgreement2Complete()" class="space-y-3">
+              <div>
+                <label class="block text-xs text-secondary mb-1">Type your full name (must match profile)</label>
+                <input
+                  [(ngModel)]="typedAgreement2Name"
+                  type="text"
+                  placeholder="Enter full name"
+                  [disabled]="!canEditAgreement2Inputs() || signingAgreement2()"
+                  class="w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-primary focus:outline-none focus:border-primary disabled:opacity-60" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  (click)="openAgreement2TermsModal()"
+                  class="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-surface-2">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                  </svg>
+                  Read Full Agreement
+                </button>
+                <span *ngIf="agreement2TermsViewed()" class="text-[11px] px-2 py-1 rounded-full bg-success/10 text-success border border-success/30">Viewed</span>
+              </div>
+              <label class="inline-flex items-center gap-2 text-sm text-primary">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="acceptAgreement2Terms"
+                  [disabled]="!canEditAgreement2Inputs() || signingAgreement2()"
+                  class="h-4 w-4 rounded border-border text-primary">
+                I confirm I read and accept this Booking & Purchase Agreement.
+              </label>
+              <p *ngIf="agreement2Error()" class="text-xs text-error">{{ agreement2Error() }}</p>
+            </div>
+          </section>
         </ng-container>
         </div>
       </main>
+
+      <div
+        *ngIf="showAgreement2TermsModal()"
+        class="fixed inset-0 z-[70] bg-black/55 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="w-full max-w-3xl rounded-2xl border border-border bg-surface shadow-xl overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-2">
+            <h3 class="text-sm md:text-base font-bold text-primary">Booking & Purchase Agreement - Key Terms</h3>
+            <button
+              type="button"
+              (click)="closeAgreement2TermsModal()"
+              class="w-8 h-8 rounded-full border border-border flex items-center justify-center text-secondary hover:text-primary hover:bg-surface">
+              ✕
+            </button>
+          </div>
+
+          <div class="max-h-[72vh] overflow-y-auto p-4 md:p-5 text-sm text-secondary leading-relaxed space-y-4">
+            <p>
+              Upon receipt of the Booking Amount of <strong>INR {{ bookingAgreementCurrent()?.config?.booking_amount_inr || '7,500' }}</strong>,
+              the product shall be exclusively reserved for the Buyer and immediately removed from sale on Fastemis.com during the reservation period.
+            </p>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">3. NON-REFUNDABLE BOOKING AMOUNT</h4>
+              <p class="mb-2 font-semibold text-primary">3.1 Booking Amount is NON-REFUNDABLE in these cases:</p>
+              <ul class="list-disc pl-5 space-y-1 mb-2">
+                <li>Buyer cancels after signing the agreement.</li>
+                <li>Buyer fails to pay balance amount within reservation period.</li>
+                <li>Buyer fails to respond for more than 7 calendar days.</li>
+                <li>Buyer fails to provide requested documents within 3 days when asked by Fastemis.</li>
+                <li>Buyer refuses delivery without valid documented reason.</li>
+                <li>Buyer breaches any term of the agreement.</li>
+                <li>Buyer provides false, incorrect, or misleading details.</li>
+              </ul>
+              <p class="mb-2 font-semibold text-primary">3.2 Justification for Non-Refundability:</p>
+              <p class="mb-2">Seller follows made-to-order / limited-stock / exclusive listing model. Once booking is received, product is delisted, other buyers are declined, logistics/resources are reserved, and revenue opportunity is foregone. Booking amount is treated as genuine pre-estimated loss, not a penalty.</p>
+              <p class="font-semibold text-primary mb-2">3.3 Refund exceptions only when:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Seller cannot deliver exact product as described.</li>
+                <li>Product is materially defective/damaged/mismatched at delivery.</li>
+                <li>Seller cancels due to stock unavailability or force majeure with notice.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">4. BUYER'S OBLIGATIONS</h4>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Pay full balance within reservation period.</li>
+                <li>Provide accurate personal, delivery, and payment information.</li>
+                <li>Do not dispute or reverse booking amount without legal basis.</li>
+                <li>Accept delivery at agreed address within timeline shared by Seller.</li>
+                <li>Respond to Seller communication within 48 hours.</li>
+                <li>Do not assign or transfer booking without written consent.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">5. SELLER'S OBLIGATIONS</h4>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Reserve the product exclusively for the Buyer.</li>
+                <li>Decline other purchase inquiries during reservation period.</li>
+                <li>Deliver product as described after full payment.</li>
+                <li>Provide invoice/receipt for all amounts received.</li>
+                <li>Preserve agreement records for minimum 3 years.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">6. DIGITAL SIGNATURE & CONSENT</h4>
+              <p>
+                This digital acceptance is legally binding under the Information Technology Act, 2000 (India). By signing, Buyer confirms:
+              </p>
+              <ul class="list-disc pl-5 space-y-1 mt-2">
+                <li>All clauses are read, understood, and accepted in full.</li>
+                <li>Buyer is 18+ and legally competent to contract.</li>
+                <li>Acceptance is voluntary, without coercion/misrepresentation.</li>
+                <li>Buyer accepts non-refundable booking clause upon breach/cancellation.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">7. DISPUTE RESOLUTION & JURISDICTION</h4>
+              <p class="mb-2">Parties will first attempt amicable resolution within 15 days. If unresolved, disputes are subject to courts in configured jurisdiction city/state in India.</p>
+              <p>Seller records (timestamps, acceptance metadata, payment/communication logs) are primary evidence in proceedings.</p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">8. GENERAL TERMS</h4>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>This agreement supersedes prior discussions for this booking.</li>
+                <li>If one clause is unenforceable, remaining clauses remain effective.</li>
+                <li>Any waiver/amendment must be in writing.</li>
+                <li>Booking amount payment constitutes acceptance of terms.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">9. EXECUTION & SIGNATURES</h4>
+              <p>By submitting typed full name and acceptance checkbox, Buyer executes this agreement digitally and agrees to be legally bound by all terms.</p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-primary mb-1">BUYER'S DECLARATION</h4>
+              <p>
+                Buyer confirms understanding of all terms, accepts the non-refundable booking clause on breach/cancellation, and signs voluntarily without coercion or misrepresentation.
+              </p>
+            </section>
+
+            <p class="text-xs text-muted border-t border-border pt-3">
+              End of Agreement. This document is generated by Fastemis.com and is legally binding under Indian law.
+            </p>
+          </div>
+
+          <div class="px-4 py-3 border-t border-border bg-surface-2 flex justify-end">
+            <button
+              type="button"
+              (click)="closeAgreement2TermsModal()"
+              class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-light">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
 
       <footer class="sticky bottom-0 left-0 right-0 bg-surface/95 backdrop-blur border-t border-border p-4 shadow-[0_-4px_10px_-4px_rgba(0,0,0,0.08)] z-40">
         <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
@@ -279,7 +538,7 @@ import { ScreenshotBlockDirective } from '../../shared/directives/screenshot-blo
           </button>
 
           <button
-            *ngIf="agreementEnabled() && !agreementComplete()"
+            *ngIf="activeAgreementTab() === 'agreement1' && agreementEnabled() && !agreementComplete()"
             type="button"
             class="h-11 px-5 rounded-lg bg-primary text-white font-semibold hover:bg-primary-light transition-standard disabled:opacity-60 disabled:cursor-not-allowed"
             [disabled]="submitting() || !readyForFinalSubmit()"
@@ -288,7 +547,16 @@ import { ScreenshotBlockDirective } from '../../shared/directives/screenshot-blo
           </button>
 
           <button
-            *ngIf="agreementComplete()"
+            *ngIf="activeAgreementTab() === 'agreement2' && agreementEnabled() && !bookingAgreement2Complete()"
+            type="button"
+            class="h-11 px-5 rounded-lg bg-primary text-white font-semibold hover:bg-primary-light transition-standard disabled:opacity-60 disabled:cursor-not-allowed"
+            [disabled]="signingAgreement2() || !canSubmitAgreement2()"
+            (click)="submitAgreement2()">
+            {{ signingAgreement2() ? 'Signing...' : 'Sign Agreement 2' }}
+          </button>
+
+          <button
+            *ngIf="(activeAgreementTab() === 'agreement1' && agreementComplete()) || (activeAgreementTab() === 'agreement2' && bookingAgreement2Complete())"
             type="button"
             class="h-11 px-5 rounded-lg bg-primary text-white font-semibold hover:bg-primary-light transition-standard"
             (click)="goBack()">
@@ -317,6 +585,16 @@ export class AgreementComponent implements OnInit, AfterViewInit, OnDestroy {
   agreementEnabled = signal<boolean>(false);
   agreementComplete = signal<boolean>(false);
   agreementCompletedAt = signal<string | null>(null);
+  agreement2Available = signal<boolean>(false);
+  bookingAgreement2Complete = signal<boolean>(false);
+  activeAgreementTab = signal<'agreement1' | 'agreement2'>('agreement1');
+  bookingAgreementCurrent = signal<BookingAgreementCurrentPayload | null>(null);
+  signingAgreement2 = signal<boolean>(false);
+  agreement2Error = signal<string>('');
+  showAgreement2TermsModal = signal<boolean>(false);
+  agreement2TermsViewed = signal<boolean>(false);
+  typedAgreement2Name = '';
+  acceptAgreement2Terms = false;
 
   signatureDirty = signal<boolean>(false);
   signaturePreviewDataUrl = signal<string>('');
@@ -370,13 +648,16 @@ export class AgreementComponent implements OnInit, AfterViewInit, OnDestroy {
     this.agreementApi.getUserAgreementState().subscribe((state) => {
       this.questions.set(state.questions);
       this.agreementEnabled.set(state.agreementEnabled);
-      this.agreementComplete.set(state.agreementComplete);
+      this.agreementComplete.set(state.agreement1Complete || state.agreementComplete);
+      this.agreement2Available.set(!!state.agreement2Available);
+      this.bookingAgreement2Complete.set(!!state.agreement2Complete);
       this.signatureUrl.set(state.signatureUrl || '');
       this.agreementCompletedAt.set(state.agreementCompletedAt || null);
       this.selectedVideoUrl.set(state.consentVideoUrl || '');
       this.selectedVideoFile.set(null);
       this.signatureDirty.set(false);
       this.signaturePreviewDataUrl.set('');
+      this.agreement2Error.set('');
 
       const draft: Record<number, AgreementAnswerChoice> = {};
       for (const question of state.questions) {
@@ -385,6 +666,13 @@ export class AgreementComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
       this.editableAnswers.set(draft);
+      const shouldOpenAgreement2 = this.agreementComplete() && (this.agreement2Available() || this.bookingAgreement2Complete());
+      this.activeAgreementTab.set(shouldOpenAgreement2 ? 'agreement2' : 'agreement1');
+      if (this.agreementComplete()) {
+        this.loadAgreement2Current();
+      } else {
+        this.bookingAgreementCurrent.set(null);
+      }
       this.loading.set(false);
 
       setTimeout(() => this.setupSignatureCanvas(), 0);
@@ -438,6 +726,75 @@ export class AgreementComponent implements OnInit, AfterViewInit, OnDestroy {
     const total = this.questions().length;
     if (!total) return 0;
     return (this.answeredCount() / total) * 100;
+  }
+
+  switchAgreementTab(tab: 'agreement1' | 'agreement2'): void {
+    if (tab === 'agreement2' && !this.canOpenAgreement2Tab()) {
+      this.notification.error('Complete Agreement 1 first to open Agreement 2.');
+      return;
+    }
+    this.activeAgreementTab.set(tab);
+    if (tab === 'agreement2' && this.agreementComplete()) {
+      this.loadAgreement2Current();
+    }
+  }
+
+  canOpenAgreement2Tab(): boolean {
+    return this.agreementEnabled() && this.agreementComplete();
+  }
+
+  canEditAgreement2Inputs(): boolean {
+    const current = this.bookingAgreementCurrent();
+    if (!this.agreementEnabled() || !current) {
+      return false;
+    }
+    if (this.bookingAgreement2Complete() || !current.canSign) {
+      return false;
+    }
+    return true;
+  }
+
+  canSubmitAgreement2(): boolean {
+    if (!this.canEditAgreement2Inputs()) {
+      return false;
+    }
+    return !!this.typedAgreement2Name.trim() && this.acceptAgreement2Terms;
+  }
+
+  openAgreement2TermsModal(): void {
+    this.showAgreement2TermsModal.set(true);
+    this.agreement2TermsViewed.set(true);
+  }
+
+  closeAgreement2TermsModal(): void {
+    this.showAgreement2TermsModal.set(false);
+  }
+
+  submitAgreement2(): void {
+    this.agreement2Error.set('');
+    if (!this.bookingAgreementCurrent() || !this.bookingAgreementCurrent()?.canSign) {
+      this.agreement2Error.set('Agreement 2 is not available for signing right now.');
+      return;
+    }
+    if (!this.typedAgreement2Name.trim()) {
+      this.agreement2Error.set('Type your full name to continue.');
+      return;
+    }
+    if (!this.acceptAgreement2Terms) {
+      this.agreement2Error.set('You must accept booking terms before signing.');
+      return;
+    }
+
+    this.signingAgreement2.set(true);
+    this.agreementApi.acceptBookingAgreement(this.typedAgreement2Name.trim(), this.acceptAgreement2Terms).subscribe((result) => {
+      this.signingAgreement2.set(false);
+      if (!result?.ok) {
+        this.agreement2Error.set(result?.error || 'Could not sign Agreement 2. Please retry.');
+        return;
+      }
+      this.notification.success('Agreement 2 signed successfully.');
+      this.fetchAgreementState();
+    });
   }
 
   signaturePreviewUrl(): string {
@@ -793,14 +1150,16 @@ export class AgreementComponent implements OnInit, AfterViewInit, OnDestroy {
       const wasComplete = this.agreementComplete();
       this.agreementApi.completeAgreement(payload).subscribe((state) => {
         this.submitting.set(false);
-        if (!state || !state.agreementComplete) {
+        if (!state || !state.agreement1Complete) {
           this.notification.error('Could not complete agreement. Please retry.');
           return;
         }
 
         this.questions.set(state.questions);
         this.agreementEnabled.set(state.agreementEnabled);
-        this.agreementComplete.set(state.agreementComplete);
+        this.agreementComplete.set(state.agreement1Complete || state.agreementComplete);
+        this.agreement2Available.set(!!state.agreement2Available);
+        this.bookingAgreement2Complete.set(!!state.agreement2Complete);
         this.agreementCompletedAt.set(state.agreementCompletedAt || null);
         this.signatureUrl.set(state.signatureUrl || '');
         this.signatureDirty.set(false);
@@ -815,6 +1174,8 @@ export class AgreementComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.notification.success('Agreement submitted successfully and locked.');
+        this.activeAgreementTab.set('agreement2');
+        this.loadAgreement2Current();
       });
     };
 
@@ -848,6 +1209,17 @@ export class AgreementComponent implements OnInit, AfterViewInit, OnDestroy {
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
+    });
+  }
+
+  private loadAgreement2Current(): void {
+    this.agreementApi.getBookingCurrent().subscribe((payload) => {
+      this.bookingAgreementCurrent.set(payload);
+      this.bookingAgreement2Complete.set(!!payload?.agreement2Complete);
+      const buyerName = String(payload?.buyer?.full_name || '').trim();
+      this.typedAgreement2Name = buyerName || '';
+      this.acceptAgreement2Terms = false;
+      this.agreement2Error.set('');
     });
   }
 

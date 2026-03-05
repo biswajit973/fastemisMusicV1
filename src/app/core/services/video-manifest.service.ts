@@ -15,6 +15,7 @@ export class VideoManifestService {
     durationSec: number;
     priority: number;
     active: boolean;
+    soundEnabled: boolean;
   }> = [
     {
       id: 'ratikanta',
@@ -22,7 +23,8 @@ export class VideoManifestService {
       quote: 'The instant EMI process entirely online changed everything. No branch visits!',
       durationSec: 24,
       priority: 10,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'monica',
@@ -30,7 +32,8 @@ export class VideoManifestService {
       quote: 'Approved in minutes and I bought my MacBook immediately. Flawless.',
       durationSec: 20,
       priority: 20,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'sreekanth',
@@ -38,7 +41,8 @@ export class VideoManifestService {
       quote: 'No waiting lines! FastEMIs connected me to the best partner seamlessly.',
       durationSec: 30,
       priority: 30,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'ritika',
@@ -46,7 +50,8 @@ export class VideoManifestService {
       quote: 'The transparent fees and instant approval saved me so much hassle.',
       durationSec: 28,
       priority: 40,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'rudra',
@@ -54,7 +59,8 @@ export class VideoManifestService {
       quote: 'I was skeptical, but the zero hidden fees part is 100 percent real.',
       durationSec: 24,
       priority: 50,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'damayanti',
@@ -62,7 +68,8 @@ export class VideoManifestService {
       quote: 'Super fast approval and great customer service. Highly recommended!',
       durationSec: 24,
       priority: 60,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'jayakrishna',
@@ -70,7 +77,8 @@ export class VideoManifestService {
       quote: 'I got my mobile phone on EMI without a credit card. Amazing service.',
       durationSec: 25,
       priority: 70,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'maya',
@@ -78,7 +86,8 @@ export class VideoManifestService {
       quote: 'The whole process is paperless and very straightforward. Thank you FastEMIs.',
       durationSec: 23,
       priority: 80,
-      active: true
+      active: true,
+      soundEnabled: true
     },
     {
       id: 'subhaprada',
@@ -86,7 +95,8 @@ export class VideoManifestService {
       quote: 'I recommend FastEMIs to my friends. Truly future-ready payments.',
       durationSec: 23,
       priority: 90,
-      active: true
+      active: true,
+      soundEnabled: true
     }
   ];
 
@@ -188,7 +198,8 @@ export class VideoManifestService {
       posterUrl: String(item.posterUrl || '').trim(),
       durationSec: Number(item.durationSec || 0),
       priority: Number(item.priority || 0),
-      active: Boolean(item.active)
+      active: Boolean(item.active),
+      soundEnabled: item.soundEnabled !== false
     };
   }
 

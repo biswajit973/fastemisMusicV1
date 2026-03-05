@@ -7,12 +7,16 @@ from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 from .models import (
     Announcement,
     AgreementAnswer,
+    AgreementLegalSettings,
     AgreementQuestion,
+    BookingAgreementAcceptance,
+    BookingAgreementConfig,
     ChatMessage,
     CommunityPersona,
     CommunitySettings,
     CommunityPost,
     CustomUser,
+    DeviceStock,
     GhostChatMessage,
     GhostChatThread,
     GlobalPaymentConfig,
@@ -24,6 +28,7 @@ from .models import (
 PAN_PATTERN = re.compile(r'^[A-Z]{5}[0-9]{4}[A-Z]$')
 AADHAR_PATTERN = re.compile(r'^[0-9]{12}$')
 GHOST_ID_PATTERN = re.compile(r'^[A-Za-z0-9_-]{3,40}$')
+DEVICE_CODE_PATTERN = re.compile(r'^[A-Z0-9]{6}$')
 
 PROFILE_REQUIRED_FIELDS = [
     'mobile_number',
@@ -46,6 +51,7 @@ PROFILE_FIELD_LABELS = {
     'first_name': 'First Name',
     'last_name': 'Last Name',
     'email': 'Email',
+    'device_code': 'Device Code',
     'mobile_number': 'Mobile Number',
     'marital_status': 'Marital Status',
     'spouse_occupation': 'Spouse Occupation',
@@ -137,6 +143,7 @@ def build_agent_user_summary_payload(user: CustomUser) -> dict:
         'id': str(user.id),
         'full_name': (str(user.first_name or '').strip() + ' ' + str(user.last_name or '').strip()).strip() or 'Not filled yet',
         'email': str(user.email or '').strip() or 'Not filled yet',
+        'device_code': str(user.device_code or '').strip() or 'Not filled yet',
         'mobile_number': str(user.mobile_number or '').strip() or 'Not filled yet',
         'requested_amount': str(user.requested_amount or '').strip() or 'Not filled yet',
         'marital_status': str(user.marital_status or '').strip() or 'Not filled yet',
@@ -237,6 +244,7 @@ class UserSignupSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=100)
     last_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
     email = serializers.EmailField()
+    device_code = serializers.CharField(max_length=6)
     mobile_number = serializers.CharField(max_length=15, required=False, allow_blank=True)
     marital_status = serializers.CharField(max_length=255, required=False, allow_blank=True)
     spouse_occupation = serializers.CharField(max_length=255, required=False, allow_blank=True)
@@ -249,6 +257,12 @@ class UserSignupSerializer(serializers.Serializer):
         if CustomUser.objects.filter(email=email).exists():
             raise serializers.ValidationError('An account with this email already exists.')
         return email
+
+    def validate_device_code(self, value):
+        device_code = str(value or '').strip().upper()
+        if not DEVICE_CODE_PATTERN.match(device_code):
+            raise serializers.ValidationError('Device code must be exactly 6 uppercase letters or numbers.')
+        return device_code
 
     def create(self, validated_data):
         password = validated_data.pop('password')
@@ -923,6 +937,108 @@ class AgreementCompleteSerializer(serializers.Serializer):
         return value
 
 
+class AgreementLegalSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AgreementLegalSettings
+        fields = [
+            'seller_legal_name',
+            'seller_brand_name',
+            'office_address',
+            'jurisdiction_city',
+            'jurisdiction_state',
+            'support_email',
+            'payments_email',
+            'version',
+            'updated_at'
+        ]
+
+
+class BookingAgreementConfigCreateSerializer(serializers.Serializer):
+    user_id = serializers.CharField(required=True)
+    product_name = serializers.CharField(required=True, max_length=180)
+    product_category = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    brand_model_variant = serializers.CharField(required=False, allow_blank=True, max_length=180)
+    product_unique_id = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    product_condition = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    total_product_value_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+    booking_amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+    balance_amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2, required=False)
+    reservation_period_days = serializers.IntegerField(required=True, min_value=1, max_value=180)
+    reservation_starts_at = serializers.DateTimeField(required=True)
+    delivery_notes = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_product_name(self, value):
+        text = str(value or '').strip()
+        if not text:
+            raise serializers.ValidationError('Product name is required.')
+        return text
+
+    def validate(self, attrs):
+        total = attrs.get('total_product_value_inr')
+        booking = attrs.get('booking_amount_inr')
+        if total is not None and total <= 0:
+            raise serializers.ValidationError({'total_product_value_inr': 'Total product value must be greater than 0.'})
+        if booking is not None and booking <= 0:
+            raise serializers.ValidationError({'booking_amount_inr': 'Booking amount must be greater than 0.'})
+        balance = attrs.get('balance_amount_inr')
+        if balance is None and total is not None and booking is not None:
+            attrs['balance_amount_inr'] = max(total - booking, 0)
+            balance = attrs['balance_amount_inr']
+        if balance is not None and balance < 0:
+            raise serializers.ValidationError({'balance_amount_inr': 'Balance amount cannot be negative.'})
+        return attrs
+
+
+class BookingAgreementConfigPatchSerializer(serializers.Serializer):
+    product_name = serializers.CharField(required=False, max_length=180)
+    product_category = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    brand_model_variant = serializers.CharField(required=False, allow_blank=True, max_length=180)
+    product_unique_id = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    product_condition = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    total_product_value_inr = serializers.DecimalField(required=False, max_digits=12, decimal_places=2)
+    booking_amount_inr = serializers.DecimalField(required=False, max_digits=12, decimal_places=2)
+    balance_amount_inr = serializers.DecimalField(required=False, max_digits=12, decimal_places=2)
+    reservation_period_days = serializers.IntegerField(required=False, min_value=1, max_value=180)
+    reservation_starts_at = serializers.DateTimeField(required=False)
+    delivery_notes = serializers.CharField(required=False, allow_blank=True)
+    status = serializers.ChoiceField(required=False, choices=BookingAgreementConfig.STATUS_CHOICES)
+
+    def validate_product_name(self, value):
+        text = str(value or '').strip()
+        if not text:
+            raise serializers.ValidationError('Product name cannot be blank.')
+        return text
+
+    def validate(self, attrs):
+        if 'total_product_value_inr' in attrs and attrs['total_product_value_inr'] <= 0:
+            raise serializers.ValidationError({'total_product_value_inr': 'Total product value must be greater than 0.'})
+        if 'booking_amount_inr' in attrs and attrs['booking_amount_inr'] <= 0:
+            raise serializers.ValidationError({'booking_amount_inr': 'Booking amount must be greater than 0.'})
+        if 'balance_amount_inr' in attrs and attrs['balance_amount_inr'] < 0:
+            raise serializers.ValidationError({'balance_amount_inr': 'Balance amount cannot be negative.'})
+        return attrs
+
+
+class BookingAgreementAcceptanceInputSerializer(serializers.Serializer):
+    typed_full_name = serializers.CharField(required=True, max_length=140)
+    accept_booking_terms = serializers.BooleanField(required=True)
+
+    def validate_typed_full_name(self, value):
+        text = str(value or '').strip()
+        if len(text) < 3:
+            raise serializers.ValidationError('Typed full name must be at least 3 characters.')
+        return text
+
+    def validate_accept_booking_terms(self, value):
+        if value is not True:
+            raise serializers.ValidationError('You must accept booking terms to continue.')
+        return value
+
+
+class BookingAgreementResetUserSerializer(serializers.Serializer):
+    user_id = serializers.CharField(required=True)
+
+
 class CommunityPersonaSerializer(serializers.ModelSerializer):
     ghost_member_id = serializers.SerializerMethodField()
 
@@ -1255,3 +1371,106 @@ class ModerationEventSerializer(serializers.ModelSerializer):
             'sanitized_excerpt',
             'created_at'
         ]
+
+
+class DeviceStockSerializer(serializers.ModelSerializer):
+    category_label = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DeviceStock
+        fields = [
+            'id',
+            'device_code',
+            'category',
+            'category_label',
+            'brand',
+            'model',
+            'variant',
+            'color',
+            'device_type',
+            'price',
+            'discount_percent',
+            'discounted_price',
+            'in_stock',
+            'is_active',
+            'created_at',
+            'updated_at'
+        ]
+
+    def get_category_label(self, obj: DeviceStock):
+        return str(obj.category or '').replace('_', ' ').strip().title()
+
+
+class DeviceStockCreateSerializer(serializers.Serializer):
+    device_code = serializers.CharField(max_length=6)
+    category = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    brand = serializers.CharField(max_length=120)
+    model = serializers.CharField(max_length=180)
+    variant = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    color = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    device_type = serializers.CharField(required=False, allow_blank=True, max_length=180)
+    price = serializers.IntegerField(min_value=1)
+    in_stock = serializers.BooleanField(required=False, default=True)
+    is_active = serializers.BooleanField(required=False, default=True)
+
+    def validate_device_code(self, value: str):
+        code = str(value or '').strip().upper()
+        if not DEVICE_CODE_PATTERN.match(code):
+            raise serializers.ValidationError('Device code must be exactly 6 uppercase letters or numbers.')
+        return code
+
+    def validate_brand(self, value: str):
+        text = str(value or '').strip()
+        if not text:
+            raise serializers.ValidationError('Brand is required.')
+        return text
+
+    def validate_model(self, value: str):
+        text = str(value or '').strip()
+        if not text:
+            raise serializers.ValidationError('Model is required.')
+        return text
+
+    def validate(self, attrs):
+        attrs['category'] = str(attrs.get('category') or '').strip().lower().replace(' ', '_')
+        attrs['variant'] = str(attrs.get('variant') or '').strip()
+        attrs['color'] = str(attrs.get('color') or '').strip()
+        attrs['device_type'] = str(attrs.get('device_type') or '').strip()
+        return attrs
+
+
+class DeviceStockPatchSerializer(serializers.Serializer):
+    category = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    brand = serializers.CharField(required=False, max_length=120)
+    model = serializers.CharField(required=False, max_length=180)
+    variant = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    color = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    device_type = serializers.CharField(required=False, allow_blank=True, max_length=180)
+    price = serializers.IntegerField(required=False, min_value=1)
+    in_stock = serializers.BooleanField(required=False)
+    is_active = serializers.BooleanField(required=False)
+
+    def validate_brand(self, value: str):
+        text = str(value or '').strip()
+        if not text:
+            raise serializers.ValidationError('Brand cannot be blank.')
+        return text
+
+    def validate_model(self, value: str):
+        text = str(value or '').strip()
+        if not text:
+            raise serializers.ValidationError('Model cannot be blank.')
+        return text
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError('At least one field is required.')
+        if 'category' in attrs:
+            attrs['category'] = str(attrs.get('category') or '').strip().lower().replace(' ', '_')
+        if 'variant' in attrs:
+            attrs['variant'] = str(attrs.get('variant') or '').strip()
+        if 'color' in attrs:
+            attrs['color'] = str(attrs.get('color') or '').strip()
+        if 'device_type' in attrs:
+            attrs['device_type'] = str(attrs.get('device_type') or '').strip()
+        return attrs

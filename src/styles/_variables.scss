@@ -3,6 +3,14 @@
    ========================================================================== */
 
 :root {
+  // Typography
+  --font-display: "Tenor Sans", "Times New Roman", serif;
+  --font-body: "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-rounded: "Comfortaa", "Quicksand", sans-serif;
+  --font-reading: "Gowun Batang", Georgia, "Times New Roman", serif;
+  --font-elegant: "Josefin Sans", "Quicksand", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
   // Colors
   --primary: #0A2540;          // Deep Navy - trust, authority
   --primary-light: #1B3F6E;    // Lighter navy for hover states

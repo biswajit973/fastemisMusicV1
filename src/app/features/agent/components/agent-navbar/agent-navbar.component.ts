@@ -53,6 +53,12 @@ import { AuthService } from '../../../../core/services/auth.service';
             Testimonials Videos
           </a>
 
+          <a routerLink="/agent/stocks" routerLinkActive="text-purple-600 bg-purple-50/50"
+             class="px-4 h-full flex items-center hover:text-purple-600 hover:bg-surface-2 transition-colors border-b-2 border-transparent"
+             [ngClass]="{'border-purple-600 text-purple-600': isRouteActive('/agent/stocks')}">
+            Device Stocks
+          </a>
+
           <!-- Dropdown: Ghost -->
           <div class="relative h-full top-nav-dropdown-wrapper" (mouseenter)="activeDropdown = 'ghost'" (mouseleave)="activeDropdown = null">
             <button class="px-4 h-full flex items-center gap-1.5 hover:text-purple-600 hover:bg-surface-2 transition-colors border-b-2 border-transparent"
@@ -74,10 +80,10 @@ import { AuthService } from '../../../../core/services/auth.service';
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div *ngIf="activeDropdown === 'payments'" class="absolute left-0 top-full mt-0 w-56 bg-surface border border-border shadow-md rounded-b-xl overflow-hidden animate-fade-in" style="animation-duration: 150ms;">
-              <a routerLink="/agent/payments" [queryParams]="{tab: 'global'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">Global Config</a>
+              <a routerLink="/agent/payments" [queryParams]="{tab: 'global'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">Global Payment Settings</a>
               <a routerLink="/agent/payments" [queryParams]="{tab: 'templates'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">Templates</a>
               <a routerLink="/agent/payments" [queryParams]="{tab: 'transactions'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">User Transactions</a>
-              <a routerLink="/agent/payments" [queryParams]="{tab: 'user-config'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">User Specific Config</a>
+              <a routerLink="/agent/payments" [queryParams]="{tab: 'user-config'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">User Payment Settings</a>
               <a routerLink="/agent/payments" [queryParams]="{tab: 'logs'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">Display Logs</a>
             </div>
           </div>
@@ -90,8 +96,8 @@ import { AuthService } from '../../../../core/services/auth.service';
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div *ngIf="activeDropdown === 'agreements'" class="absolute left-0 top-full mt-0 w-48 bg-surface border border-border shadow-md rounded-b-xl overflow-hidden animate-fade-in" style="animation-duration: 150ms;">
-              <a routerLink="/agent/agreements" [queryParams]="{tab: 'questions'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">Question Config</a>
-              <a routerLink="/agent/agreements" [queryParams]="{tab: 'user-agree'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">User-Agree Config</a>
+              <a routerLink="/agent/agreements" [queryParams]="{tab: 'questions'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">Agreement Questions</a>
+              <a routerLink="/agent/agreements" [queryParams]="{tab: 'user-agree'}" class="block px-4 py-3 text-sm hover:bg-surface-2 hover:text-purple-600 transition-colors">User Agreement Access</a>
             </div>
           </div>
 
@@ -147,6 +153,7 @@ import { AuthService } from '../../../../core/services/auth.service';
         <a routerLink="/agent/community" (click)="closeMenus()" class="px-4 py-3 rounded-lg hover:bg-surface-2 text-secondary hover:text-purple-600">Community Chat</a>
         <a routerLink="/agent/announcements" (click)="closeMenus()" class="px-4 py-3 rounded-lg hover:bg-surface-2 text-secondary hover:text-purple-600">Announcements</a>
         <a routerLink="/agent/videos" (click)="closeMenus()" class="px-4 py-3 rounded-lg hover:bg-surface-2 text-secondary hover:text-purple-600">Testimonials Videos</a>
+        <a routerLink="/agent/stocks" (click)="closeMenus()" class="px-4 py-3 rounded-lg hover:bg-surface-2 text-secondary hover:text-purple-600">Device Stocks</a>
         
         <div class="bg-surface-2 rounded-xl p-2 mt-4">
           <div class="px-2 py-2 text-xs font-bold text-muted uppercase tracking-wider">Ghost</div>
@@ -156,17 +163,17 @@ import { AuthService } from '../../../../core/services/auth.service';
 
         <div class="bg-surface-2 rounded-xl p-2 mt-2">
           <div class="px-2 py-2 text-xs font-bold text-muted uppercase tracking-wider">Payments</div>
-          <a routerLink="/agent/payments" [queryParams]="{tab: 'global'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">1) Global Config</a>
+          <a routerLink="/agent/payments" [queryParams]="{tab: 'global'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">1) Global Payment Settings</a>
           <a routerLink="/agent/payments" [queryParams]="{tab: 'templates'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">2) Templates</a>
           <a routerLink="/agent/payments" [queryParams]="{tab: 'transactions'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">3) User Transactions</a>
-          <a routerLink="/agent/payments" [queryParams]="{tab: 'user-config'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">4) User Specific Config</a>
+          <a routerLink="/agent/payments" [queryParams]="{tab: 'user-config'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">4) User Payment Settings</a>
           <a routerLink="/agent/payments" [queryParams]="{tab: 'logs'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">5) Display Logs</a>
         </div>
 
         <div class="bg-surface-2 rounded-xl p-2 mt-2 mb-8">
           <div class="px-2 py-2 text-xs font-bold text-muted uppercase tracking-wider">Agreements</div>
-          <a routerLink="/agent/agreements" [queryParams]="{tab: 'questions'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">1) Question Config</a>
-          <a routerLink="/agent/agreements" [queryParams]="{tab: 'user-agree'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">2) User-Agree Config</a>
+          <a routerLink="/agent/agreements" [queryParams]="{tab: 'questions'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">1) Agreement Questions</a>
+          <a routerLink="/agent/agreements" [queryParams]="{tab: 'user-agree'}" (click)="closeMenus()" class="block px-3 py-2.5 rounded hover:bg-surface text-secondary hover:text-purple-600">2) User Agreement Access</a>
         </div>
       </nav>
     </div>

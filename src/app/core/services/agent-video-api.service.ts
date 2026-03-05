@@ -41,6 +41,7 @@ export class AgentVideoApiService {
     priority: number;
     durationSec: number;
     showInHero: boolean;
+    soundEnabled: boolean;
     videoFile: File;
   }): Observable<AgentVideoItem | null> {
     this.actionErrorState.set('');
@@ -52,6 +53,7 @@ export class AgentVideoApiService {
     formData.append('priority', String(input.priority));
     formData.append('duration_sec', String(Math.max(0, Math.floor(input.durationSec || 0))));
     formData.append('show_in_hero', String(Boolean(input.showInHero)));
+    formData.append('sound_enabled', String(Boolean(input.soundEnabled)));
     formData.append('video_file', input.videoFile);
 
     return this.http.post<{ video?: AgentVideoItem }>('/api/agent/videos', formData).pipe(
@@ -76,6 +78,7 @@ export class AgentVideoApiService {
     duration_sec: number;
     show_in_hero: boolean;
     is_active: boolean;
+    sound_enabled: boolean;
   }>): Observable<AgentVideoItem | null> {
     this.actionErrorState.set('');
     this.actionBusyState.set(true);

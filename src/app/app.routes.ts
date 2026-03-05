@@ -132,6 +132,12 @@ export const routes: Routes = [
         data: { breadcrumb: 'Testimonials' }
     },
     {
+        path: 'stocks',
+        loadComponent: () => import('./features/stocks/stocks.component').then(m => m.StocksComponent),
+        title: 'FastEMIs - Stocks',
+        data: { breadcrumb: 'Stocks' }
+    },
+    {
         path: 'terms-and-conditions',
         loadComponent: () => import('./features/legal/terms-conditions.component').then(m => m.TermsConditionsComponent),
         title: 'FastEMIs - Terms & Conditions',
@@ -198,6 +204,11 @@ export const routes: Routes = [
                 path: 'videos',
                 loadComponent: () => import('./features/agent/components/agent-video-management/agent-video-management.component').then(m => m.AgentVideoManagementComponent),
                 data: { breadcrumb: 'Testimonials Videos' }
+            },
+            {
+                path: 'stocks',
+                loadComponent: () => import('./features/agent/components/agent-stock-management/agent-stock-management.component').then(m => m.AgentStockManagementComponent),
+                data: { breadcrumb: 'Device Stocks' }
             },
             {
                 path: 'agreements',

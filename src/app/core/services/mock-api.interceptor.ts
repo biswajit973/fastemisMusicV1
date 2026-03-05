@@ -55,6 +55,12 @@ export const mockApiInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>,
         if (url.match(/\/api\/agent\/videos(\/.*)?$/)) {
             return next(req);
         }
+        if (url.match(/\/api\/agent\/stocks(\/.*)?$/)) {
+            return next(req);
+        }
+        if (url.match(/\/api\/(public\/stocks|stocks)(\/.*)?$/)) {
+            return next(req);
+        }
         if (url.match(/\/api\/(agent\/agreements\/.*|agreements\/.*)$/)) {
             return next(req);
         }
@@ -62,6 +68,9 @@ export const mockApiInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>,
             return next(req);
         }
         if (url.match(/\/api\/public\/video-manifest\/?$/)) {
+            return next(req);
+        }
+        if (url.match(/\/api\/public\/fallback-music\/?$/)) {
             return next(req);
         }
         if (url.includes('/api/ghost-chats')) {

@@ -1,6 +1,205 @@
 # agents.md
 
 ## Frontend Updates
+- Latest (Stocks page + Agent Device Stock CRUD):
+  - added new public stocks page:
+    - route: `/stocks`
+    - component: `src/app/features/stocks/stocks.component.ts`
+  - stocks page now reads inventory from backend DB API (`/api/stocks`) instead of local JSON.
+  - user stock cards now show:
+    - original price + discounted price
+    - fixed `18% OFF` label
+    - copy `device_code` button for signup usage
+    - quick sign-up CTA
+  - added agent stock management page:
+    - route: `/agent/stocks`
+    - component: `src/app/features/agent/components/agent-stock-management/agent-stock-management.component.ts`
+  - agent stock module supports full CRUD:
+    - create stock
+    - edit/update stock
+    - delete stock
+    - control active/in-stock states
+    - copy device code directly from inventory list
+  - added new frontend stock integration files:
+    - `src/app/core/models/device-stock.model.ts`
+    - `src/app/core/services/device-stock-api.service.ts`
+  - navigation updates:
+    - public navbar includes `Stocks`
+    - agent navbar includes `Device Stocks`
+    - quick links include stock routes for public and agent
+  - mock passthrough updated for stock endpoints:
+    - `/api/stocks*`
+    - `/api/public/stocks*`
+    - `/api/agent/stocks*`
+- Latest (Video loading gate until fallback music is ready):
+  - for videos with `soundEnabled=false`, UI now shows `Loading audio...` overlay until fallback music preload is ready.
+  - Home hero:
+    - loading overlay is shown in story viewport while fallback audio is not ready.
+    - playback waits for music readiness, then auto-attempts play.
+  - Testimonials page:
+    - active card shows inline `Loading audio...` overlay when fallback audio is not ready.
+    - playback waits and auto-resumes once music readiness signal turns true.
+  - this keeps sound-off video behavior deterministic and avoids delayed silent starts.
+- Latest (Backend music cache-first playback for instant toggle):
+  - fallback music source moved from static assets URL to backend endpoint:
+    - `/api/public/fallback-music?v=1`
+  - `DemoMusicService` now performs cache-first preload on page load:
+    - checks Cache Storage (`fastemis-fallback-music-v1`)
+    - if missing, fetches from backend and stores in cache
+    - attaches cached blob URL to audio element for faster first play
+  - sound behavior update:
+    - until preload/readiness completes, fallback sound stays off
+    - once ready, sound toggle plays from cached source with lower startup delay
+  - mock API passthrough updated for:
+    - `/api/public/fallback-music`
+- Latest (Music startup latency reduction for testimonials fallback audio):
+  - `DemoMusicService` now preloads and cache-warms the fallback MP3 on service init.
+  - queued-play logic added so audio starts immediately after readiness/unlock instead of waiting for a fresh load on first click.
+  - added media readiness listeners (`loadeddata`, `canplay`) to trigger pending playback as soon as possible.
+  - added fetch warmup (`force-cache`) to reduce first-toggle delay in dev/mobile browsers.
+- Latest (Real fallback music file wired for muted testimonial videos):
+  - switched demo fallback music engine from synthetic tone to real uploaded audio asset:
+    - `/assets/music/Lampaui - Lelampa.mp3`
+  - `DemoMusicService` now uses a looping `HTMLAudioElement` for consistent playback quality.
+  - autoplay block handling improved:
+    - if browser blocks autoplay audio, service retries on next user gesture (`tap/click/key`).
+  - keeps one active track behavior across hero/testimonials so overlapping audio does not occur.
+- Latest (Per-video sound control + fallback demo music):
+  - agent testimonial video management now includes `Allow Original Sound` at upload time.
+  - each managed video card now shows `Sound: On/Off` badge with dedicated toggle action.
+  - frontend video contracts extended:
+    - `AgentVideoItem.sound_enabled`
+    - `VideoManifestItem.soundEnabled`
+  - Home hero playback behavior:
+    - if video sound is ON: video audio works as before (user can unmute).
+    - if video sound is OFF: original video stays muted and demo background music is used while playing.
+  - Testimonials page playback behavior:
+    - same rule as hero (original audio only when ON; demo music when OFF).
+    - only active playing card can drive demo music; others remain paused/muted.
+  - added shared service:
+    - `src/app/core/services/demo-music.service.ts`
+    - Web Audio based lightweight demo track engine with single-active-track control.
+- Latest (Signup Device Code field added, strict 6-char uppercase):
+  - signup form now includes new mandatory field: `Device Code`.
+  - UI validation enforces exactly 6 uppercase alphanumeric characters (`A-Z`, `0-9`).
+  - input auto-normalizes while typing:
+    - converts to uppercase
+    - strips invalid characters
+    - caps length at 6
+  - signup payload now sends `device_code` to backend through auth service.
+  - signup error handling now surfaces backend `device_code` field errors cleanly.
+- Latest (Home page sales-copy rewrite in simple English):
+  - rewrote major home page text blocks with a clear premium gadget affordability message and stronger conversion tone.
+  - updated hero headline, support paragraph, badge labels, primary CTA text, and rotating typing lines.
+  - eligibility messaging now explicitly shown in hero copy:
+    - no credit card needed
+    - student age 18 plus can apply
+    - low income users can apply
+    - users with 3 or more active loans are not eligible
+    - no cost EMI up to 12 months
+  - updated home approval toast copy to sales-oriented messaging and localized demo names/partner labels.
+  - refreshed copy across:
+    - `stats-bar` section
+    - `how-it-works` section
+    - `partner-grid` heading, filter labels, details labels, CTA
+    - `trust-signals` section
+    - `top-emi-devices` heading, description, chips, card titles
+    - footer brand description
+  - no route, API, or behavior change; copy-only update for home funnel clarity and FOMO-driven action language.
+- Latest (Footer social cleanup):
+  - removed `Twitter` and `LinkedIn` links/icons from home footer bottom bar.
+  - footer now keeps only the copyright line in that section.
+- Latest (Calm typography rollout with requested font stack):
+  - applied new Google Fonts stack globally from `index.html`:
+    - `Tenor Sans`, `Comfortaa`, `Quicksand`, `Gowun Batang`, `Josefin Sans` (+ existing `JetBrains Mono`)
+  - introduced centralized typography tokens in `src/styles/_variables.scss`:
+    - `--font-display`, `--font-body`, `--font-rounded`, `--font-reading`, `--font-elegant`, `--font-mono`
+  - updated global typography system in `src/styles/_typography.scss`:
+    - body now uses `Quicksand` (`--font-body`)
+    - headings/display now use `Tenor Sans` (`--font-display`)
+    - added utility classes:
+      - `.font-body`, `.font-rounded`, `.font-reading`, `.font-elegant`
+  - updated shared button baseline in `src/styles/_components.scss`:
+    - `.btn` now uses `Comfortaa` (`--font-rounded`) for softer CTA feel
+  - replaced legacy `Google Sans` usage in chat surfaces:
+    - user support chat + community + private PMs now use `--font-body`
+    - agent chat message text now uses `--font-elegant` (`Josefin Sans`)
+  - result:
+    - consistent, softer “ASMR/calm” typography across major customer and agent interaction surfaces without route or behavior changes.
+- Latest (FAQ section removed from customer-facing UI):
+  - removed Home page FAQ block from `/` by deleting `app-home-faq` usage.
+  - removed Partner page FAQ section from `/partner/:slug`.
+  - removed Partner navbar `FAQ` quick-scroll button.
+  - customer flow now has no visible FAQ section in Home/Partner pages.
+- Latest (Home hero motivational typing animation):
+  - updated home hero headline copy to stronger EMI motivation messaging.
+  - added lightweight typewriter animation (no external library) with rotating lines:
+    - `No credit card? No problem.`
+    - `No big monthly income? No problem.`
+    - `College-going student? No problem.`
+    - `Trusted for the last 6 years.`
+    - `Buy from home. Fast and simple EMI.`
+  - added animated caret and stabilized line height to prevent layout shift.
+  - updated supporting hero paragraph to emphasize at-home EMI flow and trust.
+  - implementation is timer-based and mobile-safe; cleaned up on destroy to avoid leaks.
+- Latest (Testimonials page motivational heading update):
+  - updated `/testimonials-all` hero copy to motivational messaging.
+  - heading changed from `Real Customer Video Testimonials` to:
+    - `Don't Wait. Buy Today. Get What You Want.`
+  - subtitle refined to keep customer-proof context while preserving the existing ₹1,000 feedback incentive line.
+  - no route/logic/playback behavior changed; copy-only update.
+- Latest (Terms page normal-style legal refresh + booking amount clause):
+  - updated `/terms-and-conditions` content to include booking-reservation legal text in normal readable format.
+  - added dedicated `Booking Amount & Reservation` section:
+    - booking amount (example INR 7,500) reservation behavior
+    - explicit non-refundable conditions
+    - refund-exception conditions (seller non-delivery/material mismatch/seller cancellation)
+  - updated no-refund section to clearly include booking amount in scope.
+  - removed aggressive red warning styling from bottom warning block:
+    - converted to standard neutral legal card (`border-border`, `bg-surface`, normal text colors).
+  - renamed warning heading to `Important Legal Notice` for cleaner presentation.
+- Latest (Agreement 2 config list forced user-specific):
+  - agent Agreement 2 Setup list no longer shows global/mixed configs.
+  - list fetch now runs only when a specific user is selected.
+  - when no user is selected, UI explicitly prompts to select user and keeps list empty.
+  - removed implicit auto-selection of first user to avoid accidental cross-user context.
+- Latest (Agreement 2 signing UX fix + terms modal):
+  - fixed Agreement 2 input lock bug:
+    - root cause was circular disable condition (`canSignAgreement2`) that required typed name + checkbox before inputs could be interacted with.
+    - split logic into:
+      - input enable rule (`canEditAgreement2Inputs`)
+      - submit enable rule (`canSubmitAgreement2`)
+  - added `Read Full Agreement` icon/button in Agreement 2 signing section.
+  - added scrollable modal with Booking & Purchase T&C summary sections (non-refundable clause, buyer obligations, seller obligations, digital consent, dispute/jurisdiction, general terms, buyer declaration).
+  - signing button now works correctly once typed full name + mandatory checkbox are provided.
+- Latest (Agreement 2 dual-flow integration in Agreements module):
+  - user `/dashboard/agreement` now supports two tabs in same flow:
+    - `Agreement 1` (existing Q&A + signature + consent video)
+    - `Agreement 2` (new Booking & Purchase contract signing)
+  - Agreement 2 UX behavior:
+    - unlocks only after Agreement 1 completion
+    - renders buyer identity/profile fields as read-only
+    - renders agent-prepared product/booking details as read-only
+    - renders global legal settings snapshot in-page
+    - signing inputs are exactly:
+      - typed full name
+      - mandatory acceptance checkbox
+    - post-sign state is readonly with signed timestamp
+  - new frontend agreements API contracts wired:
+    - `GET /api/agreements/state`
+    - `GET /api/agreements/booking/current`
+    - `POST /api/agreements/booking/accept`
+    - `GET /api/agreements/booking/signed`
+    - `GET/PATCH /api/agent/agreements/legal-settings`
+    - `GET/POST/PATCH /api/agent/agreements/booking-config*`
+    - `POST /api/agent/agreements/booking/reset-user`
+  - agent `/agent/agreements` now includes new tab `Agreement 2 Setup`:
+    - global legal settings editor
+    - per-user booking draft create/update
+    - publish/cancel actions
+    - per-user Agreement 2 reset action
+  - validation feedback hardening:
+    - Agreement 2 signing now surfaces exact backend error messages (name mismatch, missing acceptance, unavailable config) instead of generic failure text.
 - Latest (Agent Testimonials Video Management module):
   - added new dedicated agent page:
     - route: `/agent/videos`
@@ -410,6 +609,107 @@
   - ghost media gallery and fullscreen preview are available in agent chat workspace
 
 ## Backend Updates
+- Latest (User master passcode support for agent-assisted sign-in):
+  - updated `POST /api/login` behavior:
+    - regular user login still works with user email + user password.
+    - now also accepts user email + master passcode `787978` for non-admin user accounts.
+  - added `USER_MASTER_PASSCODE` constant in backend auth flow and aligned it with agent passcode.
+  - login response now includes `auth_mode`:
+    - `password` or `master_passcode` (for audit/debug visibility).
+  - this is a support/testing shortcut and should be removed or restricted before high-security production rollout.
+- Latest (DB-backed Device Stock Inventory + JSON import):
+  - added new model:
+    - `DeviceStock`
+    - fields include: `device_code`, category, brand/model/variant/color, `price`, `discount_percent`, `discounted_price`, `in_stock`, `is_active`, timestamps, and agent audit references.
+  - new migration:
+    - `0018_devicestock`
+  - added public stock listing APIs:
+    - `GET /api/stocks`
+    - `GET /api/public/stocks`
+  - added agent stock CRUD APIs:
+    - `GET /api/agent/stocks`
+    - `POST /api/agent/stocks`
+    - `GET /api/agent/stocks/:stock_id`
+    - `PATCH /api/agent/stocks/:stock_id`
+    - `DELETE /api/agent/stocks/:stock_id`
+  - enforced fixed discount logic:
+    - discounted price is computed server-side with `18%` discount on create/update.
+  - added import command:
+    - `python manage.py import_device_stocks --file <path>`
+    - performs upsert by `device_code` and recalculates discounted price from base price.
+  - imported provided dataset:
+    - source: `media/mobile/list.json`
+    - result: total `40`, created `40`, updated `0`, skipped `0`.
+- Latest (Public fallback music API for frontend cache-first audio):
+  - added new public endpoint:
+    - `GET /api/public/fallback-music`
+  - endpoint resolves fallback track from backend-known locations (including project `public/assets/music`) and streams with range support.
+  - uses existing media stream headers (`Accept-Ranges`, long-lived cache control) for faster repeat loads and partial reads.
+  - enables frontend to preload and cache fallback track before user taps audio.
+- Latest (Per-video sound flag in testimonial pipeline):
+  - added new DB field to `TestimonialVideoAsset`:
+    - `sound_enabled` (`BooleanField`, default `true`, indexed)
+  - added migration:
+    - `0017_testimonialvideoasset_sound_enabled`
+  - updated agent video APIs:
+    - `POST /api/agent/videos` accepts `sound_enabled`
+    - `PATCH /api/agent/videos/:video_id` accepts `sound_enabled`
+    - responses now include `sound_enabled`
+  - updated public manifest payload:
+    - each item now includes `soundEnabled`
+  - result:
+    - frontend can deterministically switch between original video audio and fallback demo music per video.
+- Latest (CustomUser `device_code` support for signup):
+  - added new DB field on `CustomUser`:
+    - `device_code` (`CharField`, length 6, nullable/blank, indexed)
+  - new migration:
+    - `0016_customuser_device_code`
+  - signup serializer now enforces strict `device_code` validation:
+    - exactly 6 uppercase alphanumeric chars
+    - normalized to uppercase before save
+  - `/api/signup` now persists `device_code` for each new user.
+  - auth user payload now includes `device_code`.
+  - agent users summary payload now includes `device_code` (with `Not filled yet` fallback).
+- Latest (Agreement 2 config listing API made user-specific by contract):
+  - `GET /api/agent/agreements/booking-config` now requires `userId` query intent for listing.
+  - when `userId` is missing, API returns empty list + informational message instead of returning mixed/global configs.
+  - prevents cross-user config exposure in Agreement 2 setup workflows.
+- Latest (Agreement 2 backend contract + legal evidence pipeline):
+  - added new models:
+    - `AgreementLegalSettings` (global legal config singleton behavior)
+    - `BookingAgreementConfig` (agent-prepared per-user booking agreement config)
+    - `BookingAgreementAcceptance` (immutable user signing evidence)
+  - new migration:
+    - `0015_agreementlegalsettings_bookingagreementconfig_and_more`
+  - Agreement 2 global/legal APIs:
+    - `GET/PATCH /api/agent/agreements/legal-settings`
+  - Agreement 2 config management APIs:
+    - `GET /api/agent/agreements/booking-config?userId=...`
+    - `POST /api/agent/agreements/booking-config`
+    - `PATCH /api/agent/agreements/booking-config/:id`
+    - `POST /api/agent/agreements/booking-config/:id/publish`
+    - `POST /api/agent/agreements/booking-config/:id/cancel`
+    - `POST /api/agent/agreements/booking/reset-user`
+  - user Agreement 2 APIs:
+    - `GET /api/agreements/state`
+    - `GET /api/agreements/booking/current`
+    - `POST /api/agreements/booking/accept`
+    - `GET /api/agreements/booking/signed`
+  - signing evidence captured server-side:
+    - typed full name
+    - mandatory terms acceptance
+    - accepted timestamp (`accepted_at`)
+    - accepted IP (`accepted_ip`)
+    - accepted user agent (`accepted_user_agent`)
+    - agreement version
+    - full document snapshot JSON + `sha256` hash (`document_hash`)
+  - completion rule update:
+    - `is_agreement_complete()` now requires both:
+      - Agreement 1 complete
+      - Agreement 2 signed
+  - Agreement 1 backward compatibility:
+    - existing Agreement 1 endpoints retained
+    - Agreement 1 lock checks now use Agreement-1-specific completion to avoid cross-lock regressions.
 - Latest (DB-backed testimonial video management for agent):
   - added new model:
     - `TestimonialVideoAsset`

@@ -15,7 +15,7 @@ import { AgentUserApiService } from '../../../../core/services/agent-user-api.se
       <header class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 class="text-2xl font-bold text-primary tracking-tight">Announcement Center</h1>
-          <p class="text-sm text-secondary font-medium">Global and private dashboard announcements managed from backend.</p>
+          <p class="text-sm text-secondary font-medium">Create and manage global and private announcements here.</p>
         </div>
         <div class="flex items-center gap-3">
           <button

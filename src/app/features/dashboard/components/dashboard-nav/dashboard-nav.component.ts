@@ -98,7 +98,7 @@ import { ChatService } from '../../../../core/services/chat.service';
           {{ privatePmUnreadCount() > 99 ? '99+' : privatePmUnreadCount() }}
         </span>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="mb-1 transition-transform duration-300 group-hover:-translate-y-1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-        <span class="text-[9px] font-semibold truncate w-full text-center px-0.5 tracking-tight group-hover:opacity-100">PMs</span>
+        <span class="text-[9px] font-semibold truncate w-full text-center px-0.5 tracking-tight group-hover:opacity-100">Chats</span>
       </a>
 
     </div>
@@ -161,7 +161,7 @@ import { ChatService } from '../../../../core/services/chat.service';
             <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-surface-2 group-hover:bg-white/10 overflow-hidden shrink-0 relative">
                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
             </div>
-            <span class="tracking-tight truncate flex-1">Private Community PMs</span>
+            <span class="tracking-tight truncate flex-1">Private Chats</span>
           </div>
           <span *ngIf="privatePmUnreadCount() > 0" class="bg-error text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse shrink-0">
             {{ privatePmUnreadCount() > 99 ? '99+' : privatePmUnreadCount() }} New

@@ -99,6 +99,13 @@ type VideoFilter = 'all' | 'active' | 'disabled';
             </label>
           </div>
 
+          <div class="flex items-end">
+            <label class="inline-flex items-center gap-2 text-sm text-primary font-medium cursor-pointer">
+              <input [(ngModel)]="newSoundEnabled" type="checkbox" class="h-4 w-4 rounded border-border text-primary">
+              Allow Original Sound
+            </label>
+          </div>
+
           <div class="lg:col-span-2">
             <label class="block text-xs font-semibold text-primary mb-1">Video File *</label>
             <input
@@ -166,6 +173,10 @@ type VideoFilter = 'all' | 'active' | 'disabled';
                       [ngClass]="video.show_in_hero ? 'bg-primary/10 text-primary border-primary/30' : 'bg-surface-2 text-secondary border-border'">
                       {{ video.show_in_hero ? 'Hero: On' : 'Hero: Off' }}
                     </span>
+                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold border"
+                      [ngClass]="video.sound_enabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
+                      {{ video.sound_enabled ? 'Sound: On' : 'Sound: Off' }}
+                    </span>
                   </div>
                 </div>
 
@@ -211,6 +222,14 @@ type VideoFilter = 'all' | 'active' | 'disabled';
                     class="rounded-lg px-3 py-2 text-sm font-semibold border border-primary/30 text-primary bg-primary/5 hover:bg-primary/10">
                     {{ video.show_in_hero ? 'Remove from Hero' : 'Add to Hero' }}
                   </button>
+
+                  <button
+                    type="button"
+                    (click)="toggleSound(video)"
+                    [disabled]="actionBusy()"
+                    class="rounded-lg px-3 py-2 text-sm font-semibold border border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100">
+                    {{ video.sound_enabled ? 'Turn Sound Off' : 'Turn Sound On' }}
+                  </button>
                 </div>
               </div>
             </div>
@@ -248,6 +267,7 @@ export class AgentVideoManagementComponent implements OnInit {
   newPriority = 100;
   newDurationSec = 0;
   newShowInHero = false;
+  newSoundEnabled = true;
   newVideoFile: File | null = null;
 
   ngOnInit(): void {
@@ -279,6 +299,7 @@ export class AgentVideoManagementComponent implements OnInit {
       priority: Number(this.newPriority || 100),
       durationSec: Number(this.newDurationSec || 0),
       showInHero: this.newShowInHero,
+      soundEnabled: this.newSoundEnabled,
       videoFile: this.newVideoFile
     }).subscribe((created) => {
       if (!created) return;
@@ -288,6 +309,7 @@ export class AgentVideoManagementComponent implements OnInit {
       this.newPriority = 100;
       this.newDurationSec = 0;
       this.newShowInHero = false;
+      this.newSoundEnabled = true;
       this.newVideoFile = null;
       this.selectedFileName.set('');
       this.refresh();
@@ -310,6 +332,16 @@ export class AgentVideoManagementComponent implements OnInit {
     this.videoApi.updateVideo(video.id, { show_in_hero: !video.show_in_hero }).subscribe((updated) => {
       if (!updated) return;
       this.successMessage.set(updated.show_in_hero ? 'Video added to hero.' : 'Video removed from hero.');
+      this.refresh();
+    });
+  }
+
+  toggleSound(video: AgentVideoItem): void {
+    if (this.actionBusy()) return;
+    this.successMessage.set('');
+    this.videoApi.updateVideo(video.id, { sound_enabled: !video.sound_enabled }).subscribe((updated) => {
+      if (!updated) return;
+      this.successMessage.set(updated.sound_enabled ? 'Original sound enabled for this video.' : 'Original sound disabled. Demo music will be used.');
       this.refresh();
     });
   }
